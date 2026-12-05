@@ -1,0 +1,23 @@
+# Archivos compilados
+target/
+*.class
+*.jar
+*.war
+
+# Editores de codigo
+.vscode/
+.idea/
+*.iml
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Archivos temporales
+*.log
+*.tmp
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
