@@ -133,17 +133,18 @@
     ];
 
     const caps = capData.map((item, i) => ({
-        _id: capIds[i],
-        name: item[0],
-        description:
-            `Gorra ${item[0]} de estilo urbano y moderno.`,
-        brand: item[1],
-        price: NumberDecimal(item[2].toFixed(2)),
-        stock: NumberInt(item[3]),
-        categoryId: categoryIds[i],
-        image: `/images/caps/cap-${i + 1}.jpg`,
-        active: true
-    }));
+    _id: capIds[i],
+    name: item[0],
+    description:
+        `Gorra ${item[0]} de estilo urbano y moderno.`,
+    brand: item[1],
+    price: NumberDecimal(item[2].toFixed(2)),
+    stock: NumberInt(item[3]),
+    categoryId: categoryIds[i],
+    image: `/images/caps/cap-${i + 1}.jpg`,
+    active: true,
+    version: NumberLong("0")
+}));
 
     // ==========================================
     // 5. PEDIDOS
@@ -183,7 +184,7 @@
             ),
 
             status: statuses[i % statuses.length],
-
+            inventoryReserved: false,
             total: NumberDecimal(total.toFixed(2)),
 
             products: [
