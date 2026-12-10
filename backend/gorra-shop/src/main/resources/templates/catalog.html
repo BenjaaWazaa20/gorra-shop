@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragments/head :: head('Catálogo')}"> </head>
+
+  <body>
+    <!-- NAVBAR -->
+    <header th:replace="~{fragments/navbar :: navbar}"></header>
+
+    <main>
+      <!-- ENCABEZADO DEL CATALOGO -->
+
+      <section class="catalog-header">
+        <div class="container">
+          <span class="hero-label"> ENCUENTRA TU ESTILO </span>
+
+          <h1>NUESTRO <span>CATÁLOGO</span></h1>
+
+          <p>
+            Descubre nuestra colección de gorras y encuentra tu próxima
+            favorita.
+          </p>
+        </div>
+      </section>
+
+      <!-- CONTENIDO DEL CATALOGO -->
+
+      <section class="catalog-section py-5">
+        <div class="container">
+          <!-- NAVEGACION -->
+
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item">
+                <a th:href="@{/}">Inicio</a>
+              </li>
+
+              <li class="breadcrumb-item active" aria-current="page">
+                Catálogo
+              </li>
+            </ol>
+          </nav>
+
+          <!-- BUSCADOR DE PRODUCTOS -->
+
+         
+<!-- BUSCADOR Y FILTROS DEL CATALOGO -->
+
+<div class="catalog-filters mb-4">
+
+    <div class="filter-heading mb-4">
+        <i class="bi bi-sliders"></i>
+        <h2>Encuentra tu gorra ideal</h2>
+    </div>
+
+    <form th:action="@{/catalog}" method="get">
+
+        <div class="row g-3">
+
+            <!-- BUSCADOR -->
+
+            <div class="col-12 col-lg-6">
+
+                <label for="search" class="form-label">
+                    Buscar productos
+                </label>
+
+                <div class="input-group">
+
+                    <span class="input-group-text">
+                        <i class="bi bi-search"></i>
+                    </span>
+
+                    <input type="search"
+                           id="search"
+                           name="search"
+                           class="form-control"
+                           placeholder="Busca tu gorra favorita..."
+                           th:value="${search}">
+
+                </div>
+
+            </div>
+
+            <!-- CATEGORIAS -->
+
+            <div class="col-12 col-lg-6">
+
+                <label for="categoryId" class="form-label">
+                    Categoría
+                </label>
+
+                <select id="categoryId"
+                        name="categoryId"
+                        class="form-select">
+
+                    <option value="">
+                        Todas las categorías
+                    </option>
+
+                    <option th:each="category : ${categories}"
+                            th:value="${category.id.toHexString()}"
+                            th:text="${category.name}"
+                            th:selected="${categoryId == category.id.toHexString()}">
+                        Categoría
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- PRECIO MINIMO -->
+
+            <div class="col-6 col-lg-3">
+
+                <label for="minPrice" class="form-label">
+                    Precio mínimo
+                </label>
+
+                <div class="input-group">
+
+                    <span class="input-group-text">$</span>
+
+                    <input type="number"
+                           id="minPrice"
+                           name="minPrice"
+                           class="form-control"
+                           min="0"
+                           step="0.01"
+                           placeholder="0"
+                           th:value="${minPrice}">
+
+                </div>
+
+            </div>
+
+            <!-- PRECIO MAXIMO -->
+
+            <div class="col-6 col-lg-3">
+
+                <label for="maxPrice" class="form-label">
+                    Precio máximo
+                </label>
+
+                <div class="input-group">
+
+                    <span class="input-group-text">$</span>
+
+                    <input type="number"
+                           id="maxPrice"
+                           name="maxPrice"
+                           class="form-control"
+                           min="0"
+                           step="0.01"
+                           placeholder="1500"
+                           th:value="${maxPrice}">
+
+                </div>
+
+            </div>
+
+            <!-- ORDENAMIENTO -->
+
+            <div class="col-12 col-lg-6">
+
+                <label for="sort" class="form-label">
+                    Ordenar por
+                </label>
+
+                <select id="sort"
+                        name="sort"
+                        class="form-select">
+
+                    <option value="default"
+                            th:selected="${sort == 'default'}">
+                        Predeterminado
+                    </option>
+
+                    <option value="price-asc"
+                            th:selected="${sort == 'price-asc'}">
+                        Precio: menor a mayor
+                    </option>
+
+                    <option value="price-desc"
+                            th:selected="${sort == 'price-desc'}">
+                        Precio: mayor a menor
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <!-- BOTONES -->
+
+        <div class="filter-actions mt-4">
+
+            <button type="submit" class="btn btn-shop">
+
+                <i class="bi bi-funnel me-2"></i>
+
+                Aplicar filtros
+
+            </button>
+
+            <a th:href="@{/catalog}"
+               class="btn btn-outline-dark">
+
+                <i class="bi bi-arrow-counterclockwise me-2"></i>
+
+                Limpiar filtros
+
+            </a>
+
+        </div>
+
+    </form>
+
+    <!-- MENSAJES DE VALIDACION -->
+
+    <div class="alert alert-warning mt-3 mb-0"
+         role="alert"
+         th:if="${filterError != null}">
+
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+        <span th:text="${filterError}">
+            Error de validación
+        </span>
+
+    </div>
+
+</div>
+
+
+          <!-- RESULTADOS -->
+
+          <div class="catalog-toolbar mb-4">
+            <h2>Todos los productos</h2>
+
+            <p class="mb-0">
+              <span th:text="${totalProducts}"> 20 </span>
+
+              productos encontrados
+            </p>
+          </div>
+
+          <!-- PRODUCTOS -->
+
+          <div class="row g-4">
+            <div class="col-6 col-md-4 col-lg-3" th:each="cap : ${caps}">
+              <article class="product-card h-100">
+                <!-- IMAGEN -->
+
+                <div class="product-image">
+                  <img
+                    th:src="@{${cap.image}}"
+                    th:alt="${cap.name}"
+                    loading="lazy"
+                  />
+                </div>
+
+                <!-- INFORMACION -->
+
+                <div class="product-body">
+                  <span class="product-brand" th:text="${cap.brand}">
+                    Marca
+                  </span>
+
+                  <h3 class="product-name" th:text="${cap.name}">
+                    Nombre del producto
+                  </h3>
+
+                  <!-- STOCK DISPONIBLE -->
+
+                  <div class="product-stock" th:if="${cap.stock > 0}">
+                    <i class="bi bi-check-circle-fill"></i>
+
+                    <span th:text="${cap.stock + ' disponibles'}">
+                      Disponible
+                    </span>
+                  </div>
+
+                  <!-- PRODUCTO AGOTADO -->
+
+                  <div
+                    class="product-stock text-danger"
+                    th:if="${cap.stock == 0}"
+                  >
+                    <i class="bi bi-x-circle-fill"></i>
+
+                    Agotado
+                  </div>
+
+                  <!-- PRECIO -->
+
+                  <p
+                    class="product-price"
+                    th:text="${'$' + #numbers.formatDecimal(cap.price, 1, 'COMMA', 2, 'POINT')}"
+                  >
+                    $599.00
+                  </p>
+
+                  <!-- BOTON -->
+
+                  <a
+                    class="btn btn-product w-100"
+                    th:href="@{/catalog/{id}(id=${cap.id.toHexString()})}"
+                  >
+                    Ver producto
+
+                    <i class="bi bi-arrow-right ms-1"></i>
+                  </a>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- SIN PRODUCTOS -->
+
+          <div
+            class="catalog-empty text-center py-5"
+            th:if="${#lists.isEmpty(caps)}"
+          >
+            <i class="bi bi-search"></i>
+
+            <h3>No encontramos productos</h3>
+
+            <p>Por el momento no hay gorras disponibles.</p>
+
+            <a th:href="@{/}" class="btn btn-shop"> Volver al inicio </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+    <!-- SCRIPTS -->
+
+    <th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+  </body>
+</html>

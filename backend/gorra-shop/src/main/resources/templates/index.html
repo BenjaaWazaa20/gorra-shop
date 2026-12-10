@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragments/head :: head('Inicio')}"> </head>
+
+  <body>
+    <!-- NAVBAR -->
+    <header th:replace="~{fragments/navbar :: navbar}"></header>
+
+    <main>
+      <!-- ======================================
+             BANNER PRINCIPAL
+             ====================================== -->
+
+      <section class="hero-section">
+        <div class="container">
+          <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+              <span class="hero-label"> ESTILO URBANO </span>
+
+              <h1 class="hero-title">
+                TU ESTILO.<br />
+                TUS <span>REGLAS.</span>
+              </h1>
+
+              <p class="hero-description">
+                Descubre nuestra colección de gorras y encuentra el complemento
+                perfecto para expresar tu personalidad.
+              </p>
+
+              <a th:href="@{/catalog}" class="btn btn-shop">
+                Explorar catálogo
+                <i class="bi bi-arrow-right ms-2"></i>
+              </a>
+            </div>
+
+            <div class="col-lg-6 text-center">
+              <div class="hero-visual">
+                <img
+                  th:src="@{/images/banners/hero-banner.jpg}"
+                  alt="Colección premium de GORRA SHOP"
+                  class="hero-banner-image"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================
+             CATEGORIAS
+             ====================================== -->
+
+      <section class="categories-section py-5">
+        <div class="container">
+          <div class="section-heading text-center mb-5">
+            <span class="section-label"> ENCUENTRA TU ESTILO </span>
+
+            <h2>Explora por categoría</h2>
+
+            <p>Descubre diferentes estilos de gorras.</p>
+          </div>
+
+          <div class="row g-3">
+            <div
+              class="col-6 col-md-4 col-lg-2"
+              th:each="category : ${featuredCategories}"
+            >
+              <a
+                class="category-card"
+                th:href="@{/catalog(categoryId=${category.id.toHexString()})}"
+              >
+                <i class="bi bi-tag-fill"></i>
+
+                <h3 th:text="${category.name}">Categoría</h3>
+              </a>
+            </div>
+          </div>
+
+          <div
+            class="alert alert-light text-center"
+            th:if="${#lists.isEmpty(featuredCategories)}"
+          >
+            No hay categorías disponibles.
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================
+             PRODUCTOS DESTACADOS
+             ====================================== -->
+
+      <section class="featured-section py-5">
+        <div class="container">
+          <div class="section-heading text-center mb-5">
+            <span class="section-label"> NUESTRA SELECCIÓN </span>
+
+            <h2>Productos destacados</h2>
+
+            <p>Conoce algunas de nuestras mejores gorras.</p>
+          </div>
+
+          <div class="row g-4">
+            <div
+              class="col-6 col-md-4 col-lg-3"
+              th:each="cap : ${featuredCaps}"
+            >
+              <article class="product-card h-100">
+                <!-- Imagen provisional -->
+                <!-- Imagen del producto -->
+                <div class="product-image">
+                  <img
+                    th:src="@{${cap.image}}"
+                    th:alt="${cap.name}"
+                    loading="lazy"
+                  />
+                </div>
+
+                <div class="product-body">
+                  <span class="product-brand" th:text="${cap.brand}">
+                    Marca
+                  </span>
+
+                  <h3 class="product-name" th:text="${cap.name}">
+                    Nombre de la gorra
+                  </h3>
+
+                  <div class="product-stock">
+                    <i class="bi bi-check-circle-fill"></i>
+
+                    <span th:text="${cap.stock + ' disponibles'}">
+                      Disponible
+                    </span>
+                  </div>
+
+                  <p
+                    class="product-price"
+                    th:text="${'$' + #numbers.formatDecimal(cap.price, 1, 'COMMA', 2, 'POINT')}"
+                  >
+                    $599.00
+                  </p>
+
+                  <a
+                    class="btn btn-product w-100"
+                    th:href="@{/catalog/{id}(id=${cap.id.toHexString()})}"
+                  >
+                    Ver producto
+                    <i class="bi bi-arrow-right ms-1"></i>
+                  </a>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div
+            class="alert alert-light text-center"
+            th:if="${#lists.isEmpty(featuredCaps)}"
+          >
+            No hay productos disponibles por el momento.
+          </div>
+
+          <div class="text-center mt-5">
+            <a th:href="@{/catalog}" class="btn btn-outline-dark px-4 py-3">
+              Ver todos los productos
+              <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================
+             CARACTERISTICAS DE LA TIENDA
+             ====================================== -->
+
+      <section class="benefits-section py-5">
+        <div class="container">
+          <div class="row g-4 text-center">
+            <div class="col-md-4">
+              <div class="benefit-item">
+                <i class="bi bi-grid-fill"></i>
+
+                <h3>Variedad de estilos</h3>
+
+                <p>Diferentes diseños para cada personalidad.</p>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="benefit-item">
+                <i class="bi bi-box-seam"></i>
+
+                <h3>Inventario actualizado</h3>
+
+                <p>Consulta las existencias de nuestros productos.</p>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="benefit-item">
+                <i class="bi bi-phone"></i>
+
+                <h3>Diseño adaptable</h3>
+
+                <p>Explora nuestra tienda desde cualquier dispositivo.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+    <!-- SCRIPTS -->
+    <th:block th:replace="~{fragments/scripts :: scripts}"> </th:block>
+  </body>
+</html>

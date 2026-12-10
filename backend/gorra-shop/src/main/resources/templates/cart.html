@@ -1,0 +1,367 @@
+
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('Mi carrito')}">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+
+    <header th:replace="~{fragments/navbar :: navbar}"></header>
+
+    <main>
+
+        <!-- ENCABEZADO -->
+
+        <section class="catalog-header">
+
+            <div class="container">
+
+                <span class="hero-label">
+                    TU PRÓXIMO ESTILO
+                </span>
+
+                <h1>MI <span>CARRITO</span></h1>
+
+                <p>
+                    Revisa los productos de tu compra.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- CONTENIDO DEL CARRITO -->
+
+        <section class="cart-section py-5">
+
+            <div class="container">
+
+                <!-- NAVEGACION -->
+
+                <nav aria-label="breadcrumb">
+
+                    <ol class="breadcrumb mb-4">
+
+                        <li class="breadcrumb-item">
+                            <a th:href="@{/}">Inicio</a>
+                        </li>
+
+                        <li class="breadcrumb-item active"
+                            aria-current="page">
+                            Carrito
+                        </li>
+
+                    </ol>
+
+                </nav>
+
+                <!-- MENSAJE DE EXITO -->
+
+                <div class="alert alert-success alert-dismissible fade show"
+                     role="alert"
+                     th:if="${successMessage != null}">
+
+                    <i class="bi bi-check-circle-fill me-2"></i>
+
+                    <span th:text="${successMessage}"></span>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Cerrar">
+                    </button>
+
+                </div>
+
+                <!-- MENSAJE DE ERROR -->
+
+                <div class="alert alert-danger alert-dismissible fade show"
+                     role="alert"
+                     th:if="${errorMessage != null}">
+
+                    <i class="bi bi-exclamation-circle-fill me-2"></i>
+
+                    <span th:text="${errorMessage}"></span>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Cerrar">
+                    </button>
+
+                </div>
+
+                <!-- CARRITO CON PRODUCTOS -->
+
+                <div class="row g-4"
+                     th:unless="${cart.isEmpty()}">
+
+                    <!-- LISTA DE PRODUCTOS -->
+
+                    <div class="col-lg-8">
+
+                        <div class="cart-heading mb-4">
+
+                            <h2>Mis productos</h2>
+
+                            <span th:text="${totalQuantity + ' unidades'}">
+                                0 unidades
+                            </span>
+
+                        </div>
+
+                        <!-- PRODUCTO -->
+
+                        <article class="cart-item mb-3"
+                                 th:each="item : ${items}">
+
+                            <div class="cart-item-image">
+
+                                <a th:href="@{/catalog/{id}(id=${item.capId})}">
+
+                                    <img th:src="@{${item.image}}"
+                                         th:alt="${item.name}">
+
+                                </a>
+
+                            </div>
+
+                            <div class="cart-item-info">
+
+                                <span class="product-brand"
+                                      th:text="${item.brand}">
+                                    Marca
+                                </span>
+
+                                <h3 th:text="${item.name}">
+                                    Nombre
+                                </h3>
+
+                                <p class="cart-unit-price"
+                                   th:text="${'$' + #numbers.formatDecimal(item.price, 1, 'COMMA', 2, 'POINT') + ' por unidad'}">
+                                    $599.00 por unidad
+                                </p>
+
+                                <!-- ACTUALIZAR CANTIDAD -->
+
+                                <form th:action="@{/cart/update}"
+                                      method="post"
+                                      class="cart-quantity-form">
+
+                                    <input type="hidden"
+                                           name="capId"
+                                           th:value="${item.capId}">
+
+                                    <label class="visually-hidden"
+                                           th:for="${'quantity-' + item.capId}">
+                                        Cantidad
+                                    </label>
+
+                                    <input type="number"
+                                           name="quantity"
+                                           th:id="${'quantity-' + item.capId}"
+                                           class="form-control"
+                                           min="1"
+                                           th:max="${item.stock}"
+                                           th:value="${item.quantity}"
+                                           required>
+
+                                    <button type="submit"
+                                            class="btn btn-outline-dark btn-sm">
+
+                                        Actualizar
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                            <div class="cart-item-actions">
+
+                                <!-- SUBTOTAL -->
+
+                                <strong class="cart-item-subtotal"
+                                        th:text="${'$' + #numbers.formatDecimal(item.subtotal, 1, 'COMMA', 2, 'POINT')}">
+                                    $599.00
+                                </strong>
+
+                                <!-- ELIMINAR PRODUCTO -->
+
+                                <form th:action="@{/cart/remove}"
+                                      method="post">
+
+                                    <input type="hidden"
+                                           name="capId"
+                                           th:value="${item.capId}">
+
+                                    <button type="submit"
+                                            class="btn cart-remove-btn">
+
+                                        <i class="bi bi-trash me-1"></i>
+
+                                        Eliminar
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </article>
+
+                        <!-- ACCIONES DEL CARRITO -->
+
+                        <div class="cart-bottom-actions mt-4">
+
+                            <a th:href="@{/catalog}"
+                               class="btn btn-outline-dark">
+
+                                <i class="bi bi-arrow-left me-2"></i>
+
+                                Seguir comprando
+
+                            </a>
+
+                            <form th:action="@{/cart/clear}"
+                                  method="post"
+                                  onsubmit="return confirm('¿Deseas vaciar tu carrito?');">
+
+                                <button type="submit"
+                                        class="btn btn-outline-danger">
+
+                                    <i class="bi bi-trash me-2"></i>
+
+                                    Vaciar carrito
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                    <!-- RESUMEN DEL PEDIDO -->
+
+                    <div class="col-lg-4">
+
+                        <aside class="cart-summary">
+
+                            <h2>Resumen del pedido</h2>
+
+                            <hr>
+
+                            <div class="cart-summary-row">
+
+                                <span>Productos diferentes</span>
+
+                                <strong th:text="${totalProducts}">
+                                    0
+                                </strong>
+
+                            </div>
+
+                            <div class="cart-summary-row">
+
+                                <span>Total de unidades</span>
+
+                                <strong th:text="${totalQuantity}">
+                                    0
+                                </strong>
+
+                            </div>
+
+                            <div class="cart-summary-row">
+
+                                <span>Subtotal</span>
+
+                                <strong th:text="${'$' + #numbers.formatDecimal(total, 1, 'COMMA', 2, 'POINT')}">
+                                    $0.00
+                                </strong>
+
+                            </div>
+
+                            <hr>
+
+                            <div class="cart-summary-total">
+
+                                <span>Total</span>
+
+                                <strong th:text="${'$' + #numbers.formatDecimal(total, 1, 'COMMA', 2, 'POINT')}">
+                                    $0.00
+                                </strong>
+
+                            </div>
+
+                            <p class="text-muted small text-end">
+                                MXN
+                            </p>
+
+                            <!-- BOTON PROVISIONAL -->
+
+                            <button type="button"
+                                    class="btn btn-shop w-100 cart-checkout-btn"
+                                    disabled>
+
+                                Continuar compra
+
+                                <i class="bi bi-arrow-right ms-2"></i>
+
+                            </button>
+
+                            <p class="text-muted small text-center mt-2">
+                                Próximamente disponible
+                            </p>
+
+                        </aside>
+
+                    </div>
+
+                </div>
+
+                <!-- CARRITO VACIO -->
+
+                <div class="cart-empty"
+                     th:if="${cart.isEmpty()}">
+
+                    <i class="bi bi-cart-x"></i>
+
+                    <h2>Tu carrito está vacío</h2>
+
+                    <p>
+                        Explora nuestro catálogo y encuentra
+                        las gorras que van con tu estilo.
+                    </p>
+
+                    <a th:href="@{/catalog}"
+                       class="btn btn-shop">
+
+                        <i class="bi bi-bag me-2"></i>
+
+                        Explorar catálogo
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+    <!-- SCRIPTS -->
+
+    <th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+
+</body>
+
+</html>

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragments/head :: head(${cap.name})}"> </head>
+
+  <body>
+    <!-- NAVBAR -->
+
+    <header th:replace="~{fragments/navbar :: navbar}"></header>
+
+    <main>
+      <section class="product-detail-section py-5">
+        <div class="container">
+          <!-- NAVEGACION -->
+
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-4">
+              <li class="breadcrumb-item">
+                <a th:href="@{/}">Inicio</a>
+              </li>
+
+              <li class="breadcrumb-item">
+                <a th:href="@{/catalog}">Catálogo</a>
+              </li>
+
+              <li
+                class="breadcrumb-item active"
+                aria-current="page"
+                th:text="${cap.name}"
+              >
+                Producto
+              </li>
+            </ol>
+          </nav>
+
+          <!-- DETALLE DEL PRODUCTO -->
+
+          <div class="row g-5 align-items-start">
+            <!-- FOTOGRAFIA -->
+
+            <div class="col-lg-6">
+              <div class="detail-image">
+                <img th:src="@{${cap.image}}" th:alt="${cap.name}" />
+              </div>
+            </div>
+
+            <!-- INFORMACION -->
+
+            <div class="col-lg-6">
+              <div class="detail-info">
+                <span class="detail-brand" th:text="${cap.brand}">
+                  GORRA SHOP
+                </span>
+
+                <h1 class="detail-title" th:text="${cap.name}">
+                  Nombre del producto
+                </h1>
+
+                <div class="detail-category">
+                  <i class="bi bi-tag-fill"></i>
+
+                  <a
+                    th:href="@{/catalog(categoryId=${category.id.toHexString()})}"
+                    th:text="${category.name}"
+                  >
+                    Categoría
+                  </a>
+                </div>
+
+                <!-- PRECIO -->
+
+                <p
+                  class="detail-price"
+                  th:text="${'$' + #numbers.formatDecimal(cap.price, 1, 'COMMA', 2, 'POINT')}"
+                >
+                  $599.00
+                </p>
+
+                <!-- DISPONIBILIDAD -->
+
+                <div class="detail-stock" th:if="${cap.stock > 0}">
+                  <i class="bi bi-check-circle-fill"></i>
+
+                  <span th:text="${cap.stock + ' unidades disponibles'}">
+                    Disponible
+                  </span>
+                </div>
+
+                <div class="detail-stock text-danger" th:if="${cap.stock == 0}">
+                  <i class="bi bi-x-circle-fill"></i>
+
+                  Producto agotado
+                </div>
+
+                <hr />
+
+                <!-- DESCRIPCION -->
+
+                <h2 class="detail-subtitle">Descripción</h2>
+
+                <p class="detail-description" th:text="${cap.description}">
+                  Descripción del producto.
+                </p>
+
+                <hr />
+
+                <!-- CANTIDAD -->
+
+                <form
+                  th:if="${cap.stock > 0}"
+                  th:action="@{/cart/add}"
+                  method="post"
+                >
+                  <!-- IDENTIFICADOR DEL PRODUCTO -->
+
+                  <input
+                    type="hidden"
+                    name="capId"
+                    th:value="${cap.id.toHexString()}"
+                  />
+
+                  <!-- SELECTOR DE CANTIDAD -->
+
+                  <label for="quantity" class="detail-subtitle mb-3">
+                    Cantidad
+                  </label>
+
+                  <div class="quantity-control">
+                    <button
+                      type="button"
+                      id="decreaseQuantity"
+                      class="quantity-btn"
+                      aria-label="Disminuir cantidad"
+                    >
+                      <i class="bi bi-dash-lg"></i>
+                    </button>
+
+                    <input
+                      type="number"
+                      id="quantity"
+                      name="quantity"
+                      class="quantity-input"
+                      value="1"
+                      min="1"
+                      th:max="${cap.stock}"
+                      readonly
+                    />
+
+                    <button
+                      type="button"
+                      id="increaseQuantity"
+                      class="quantity-btn"
+                      aria-label="Aumentar cantidad"
+                    >
+                      <i class="bi bi-plus-lg"></i>
+                    </button>
+                  </div>
+
+                  <!-- SUBTOTAL -->
+
+                  <div class="detail-subtotal my-4">
+                    <span>Subtotal</span>
+
+                    <strong
+                      id="subtotal"
+                      aria-live="polite"
+                      th:data-price="${cap.price}"
+                      th:text="${'$' + #numbers.formatDecimal(cap.price, 1, 'COMMA', 2, 'POINT')}"
+                    >
+                      $599.00
+                    </strong>
+                  </div>
+
+                  <!-- AGREGAR AL CARRITO -->
+
+                  <button
+                    type="submit"
+                    class="btn btn-shop w-100 detail-cart-btn"
+                  >
+                    <i class="bi bi-cart-plus me-2"></i>
+
+                    Agregar al carrito
+                  </button>
+                </form>
+
+                <!-- PRODUCTO AGOTADO -->
+
+                <button
+                  th:if="${cap.stock == 0}"
+                  class="btn btn-secondary w-100"
+                  disabled
+                >
+                  Producto agotado
+                </button>
+
+                <!-- REGRESAR -->
+
+                <a th:href="@{/catalog}" class="detail-back mt-4">
+                  <i class="bi bi-arrow-left me-2"></i>
+
+                  Volver al catálogo
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+    <!-- SCRIPTS -->
+
+    <th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+    <script th:src="@{/js/product-detail.js}"></script>
+  </body>
+</html>

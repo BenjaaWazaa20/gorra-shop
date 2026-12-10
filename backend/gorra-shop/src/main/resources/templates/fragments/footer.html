@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+<footer th:fragment="footer"
+        class="shop-footer mt-auto">
+
+    <div class="container py-5">
+
+        <div class="row g-4">
+
+            <!-- Informacion de la tienda -->
+            <div class="col-lg-6 col-md-12">
+
+                <h3 class="shop-brand">
+                    GORRA<span>SHOP</span>
+                </h3>
+
+                <p class="fw-bold">
+                    Tu estilo. Tus reglas.
+                </p>
+
+                <p class="footer-description">
+                    Encuentra la gorra perfecta para expresar
+                    tu personalidad y complementar tu estilo.
+                </p>
+
+            </div>
+
+            <!-- Navegacion -->
+            <div class="col-lg-3 col-md-6">
+
+                <h5 class="footer-title">Explorar</h5>
+
+                <ul class="list-unstyled footer-links">
+
+                    <li>
+                        <a th:href="@{/}">Inicio</a>
+                    </li>
+
+                    <li>
+                        <a th:href="@{/catalog}">Catálogo</a>
+                    </li>
+
+                </ul>
+
+            </div>
+
+            <!-- Cuenta del cliente -->
+            <div class="col-lg-3 col-md-6">
+
+                <h5 class="footer-title">Mi cuenta</h5>
+
+                <ul class="list-unstyled footer-links">
+
+                    <li>
+                        <a th:href="@{/login}">
+                            Iniciar sesión
+                        </a>
+                    </li>
+
+                    <li>
+                        <a th:href="@{/register}">
+                            Registrarse
+                        </a>
+                    </li>
+
+                    <li>
+                        <a th:href="@{/cart}">
+                            Carrito
+                        </a>
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </div>
+
+        <hr class="footer-divider">
+
+        <!-- Derechos reservados -->
+        <div class="text-center footer-copyright">
+
+            &copy;
+            <span th:text="${#temporals.year(#temporals.createNow())}">
+                2026
+            </span>
+
+            GORRA SHOP. Todos los derechos reservados.
+
+        </div>
+
+    </div>
+
+</footer>
+
+</body>
+
+</html>
