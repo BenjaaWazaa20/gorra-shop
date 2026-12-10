@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('Crear cuenta')}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="auth-section">
+
+    <div class="container">
+
+        <div class="auth-card auth-card-register">
+
+            <div class="auth-header">
+
+                <div class="auth-icon">
+                    <i class="bi bi-person-plus-fill"></i>
+                </div>
+
+                <span class="auth-label">
+                    ÚNETE A GORRA SHOP
+                </span>
+
+                <h1>CREA TU <span>CUENTA.</span></h1>
+
+                <p>
+                    Encuentra tu estilo y forma parte
+                    de nuestra comunidad.
+                </p>
+
+            </div>
+
+            <form th:action="@{/register}"
+                  th:object="${registerDto}"
+                  method="post">
+
+                <div th:if="${#fields.hasAnyErrors()}"
+                     class="alert alert-danger">
+
+                    Revisa los datos del formulario.
+
+                </div>
+
+                <div class="row g-3">
+
+                    <!-- NOMBRE -->
+
+                    <div class="col-md-6">
+
+                        <label for="name" class="form-label">
+                            Nombre completo
+                        </label>
+
+                        <input type="text"
+                               th:field="*{name}"
+                               class="form-control"
+                               placeholder="Tu nombre"
+                               autocomplete="name"
+                               minlength="3"
+                               maxlength="100"
+                               required>
+
+                        <div class="auth-error"
+                             th:errors="*{name}">
+                        </div>
+
+                    </div>
+
+                    <!-- TELEFONO -->
+
+                    <div class="col-md-6">
+
+                        <label for="phone" class="form-label">
+                            Teléfono
+                        </label>
+
+                        <input type="tel"
+                               th:field="*{phone}"
+                               class="form-control"
+                               placeholder="10 dígitos"
+                               autocomplete="tel"
+                               pattern="[0-9]{10}"
+                               maxlength="10"
+                               required>
+
+                        <div class="auth-error"
+                             th:errors="*{phone}">
+                        </div>
+
+                    </div>
+
+                    <!-- CORREO -->
+
+                    <div class="col-12">
+
+                        <label for="email" class="form-label">
+                            Correo electrónico
+                        </label>
+
+                        <input type="email"
+                               th:field="*{email}"
+                               class="form-control"
+                               placeholder="correo@ejemplo.com"
+                               autocomplete="email"
+                               maxlength="150"
+                               required>
+
+                        <div class="auth-error"
+                             th:errors="*{email}">
+                        </div>
+
+                    </div>
+
+                    <!-- DIRECCION -->
+
+                    <div class="col-12">
+
+                        <label for="address" class="form-label">
+                            Dirección
+                        </label>
+
+                        <input type="text"
+                               th:field="*{address}"
+                               class="form-control"
+                               placeholder="Tu dirección"
+                               autocomplete="street-address"
+                               minlength="5"
+                               maxlength="250"
+                               required>
+
+                        <div class="auth-error"
+                             th:errors="*{address}">
+                        </div>
+
+                    </div>
+
+                    <!-- CONTRASEÑA -->
+
+                    <div class="col-md-6">
+
+                        <label for="password" class="form-label">
+                            Contraseña
+                        </label>
+
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               class="form-control"
+                               placeholder="Mínimo 12 caracteres"
+                               autocomplete="new-password"
+                               minlength="12"
+                               maxlength="72"
+                               required>
+
+                        <div class="auth-error"
+                             th:errors="*{password}">
+                        </div>
+
+                        <div class="auth-error"
+                             th:errors="*{passwordLengthValid}">
+                        </div>
+
+                    </div>
+
+                    <!-- CONFIRMAR CONTRASEÑA -->
+
+                    <div class="col-md-6">
+
+                        <label for="confirmPassword"
+                               class="form-label">
+
+                            Confirmar contraseña
+
+                        </label>
+
+                        <input type="password"
+                               id="confirmPassword"
+                               name="confirmPassword"
+                               class="form-control"
+                               placeholder="Repite tu contraseña"
+                               autocomplete="new-password"
+                               minlength="12"
+                               maxlength="72"
+                               required>
+
+                        <div class="auth-error"
+                             th:errors="*{confirmPassword}">
+                        </div>
+
+                        <div class="auth-error"
+                             th:errors="*{passwordConfirmed}">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-shop auth-submit w-100 mt-4">
+
+                    <i class="bi bi-person-plus me-2"></i>
+                    Crear mi cuenta
+
+                </button>
+
+            </form>
+
+            <div class="auth-footer">
+
+                ¿Ya tienes una cuenta?
+
+                <a th:href="@{/login}">
+                    Inicia sesión
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<div th:replace="~{fragments/scripts :: scripts}"></div>
+
+</body>
+</html>

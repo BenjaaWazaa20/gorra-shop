@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('Iniciar sesión')}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="auth-section">
+
+    <div class="container">
+
+        <div class="auth-card auth-card-login">
+
+            <div class="auth-header">
+
+                <div class="auth-icon">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+
+                <span class="auth-label">
+                    BIENVENIDO DE NUEVO
+                </span>
+
+                <h1>INICIA <span>SESIÓN.</span></h1>
+
+                <p>
+                    Tu estilo te está esperando.
+                </p>
+
+            </div>
+
+            <!-- REGISTRO EXITOSO -->
+
+            <div th:if="${successMessage != null}"
+                 class="alert alert-success"
+                 th:text="${successMessage}">
+            </div>
+
+            <!-- CREDENCIALES INCORRECTAS -->
+
+            <div th:if="${param.error}"
+                 class="alert alert-danger">
+
+                <i class="bi bi-exclamation-circle me-2"></i>
+
+                Correo o contraseña incorrectos,
+                o cuenta no disponible.
+
+            </div>
+
+            <!-- SESION CERRADA -->
+
+            <div th:if="${param.logout}"
+                 class="alert alert-success">
+
+                <i class="bi bi-check-circle me-2"></i>
+
+                Has cerrado sesión correctamente.
+
+            </div>
+
+            <form th:action="@{/login}" method="post">
+
+                <div class="mb-3">
+
+                    <label for="email" class="form-label">
+                        Correo electrónico
+                    </label>
+
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           class="form-control"
+                           placeholder="correo@ejemplo.com"
+                           autocomplete="username"
+                           maxlength="150"
+                           required>
+
+                </div>
+
+                <div class="mb-4">
+
+                    <label for="password" class="form-label">
+                        Contraseña
+                    </label>
+
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           class="form-control"
+                           placeholder="Tu contraseña"
+                           autocomplete="current-password"
+                           required>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-shop auth-submit w-100">
+
+                    <i class="bi bi-box-arrow-in-right me-2"></i>
+                    Iniciar sesión
+
+                </button>
+
+            </form>
+
+            <div class="auth-footer">
+
+                ¿Todavía no tienes una cuenta?
+
+                <a th:href="@{/register}">
+                    Regístrate
+                </a>
+
+            </div>
+
+            <div class="text-center mt-3">
+
+                <a th:href="@{/catalog}"
+                   class="auth-back">
+
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Volver al catálogo
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<div th:replace="~{fragments/scripts :: scripts}"></div>
+
+</body>
+</html>

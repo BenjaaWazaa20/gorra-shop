@@ -1,10 +1,14 @@
+
 package com.gorrashop.gorra_shop.model;
 
 import java.time.Instant;
 
 import org.bson.types.ObjectId;
+
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Document(collection = "users")
 public class User {
@@ -18,11 +22,30 @@ public class User {
     private String address;
     private Instant createdAt;
 
+    // Nuevos atributos de seguridad
+
+    @JsonIgnore
+    private String passwordHash;
+
+    private UserRole role = UserRole.USER;
+
+    private Boolean enabled = false;
+
+    // Constructor vacio
+
     public User() {
     }
 
-    public User(ObjectId id, String name, String email,
-                String phone, String address, Instant createdAt) {
+    // Constructor anterior
+
+    public User(
+            ObjectId id,
+            String name,
+            String email,
+            String phone,
+            String address,
+            Instant createdAt
+    ) {
         this.id = id;
         this.name = name;
         this.email = email;
@@ -30,6 +53,8 @@ public class User {
         this.address = address;
         this.createdAt = createdAt;
     }
+
+    // Getters y setters
 
     public ObjectId getId() {
         return id;
@@ -77,5 +102,30 @@ public class User {
 
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
+    }
+
+    @JsonIgnore
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
+    public UserRole getRole() {
+        return role;
+    }
+
+    public void setRole(UserRole role) {
+        this.role = role;
+    }
+
+    public Boolean getEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(Boolean enabled) {
+        this.enabled = enabled;
     }
 }

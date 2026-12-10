@@ -68,7 +68,10 @@
         email: `cliente${i + 1}@example.com`,
         phone: `000000${String(i + 1).padStart(4, "0")}`,
         address: `Calle Ejemplo ${i + 1}, Guanajuato`,
-        createdAt: new Date(2026, 8, i + 1)
+        createdAt: new Date(2026, 8, i + 1),
+        role: "USER",
+        enabled: false,
+        passwordHash: null
     }));
 
     // ==========================================

@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('Mi cuenta')}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main>
+
+    <section class="catalog-header">
+
+        <div class="container">
+
+            <span class="hero-label">
+                TU ESPACIO PERSONAL
+            </span>
+
+            <h1>MI CUENTA</h1>
+
+            <p>Administra tu perfil en GORRA SHOP.</p>
+
+        </div>
+
+    </section>
+
+    <section class="account-section py-5">
+
+        <div class="container">
+
+            <nav aria-label="breadcrumb">
+
+                <ol class="breadcrumb">
+
+                    <li class="breadcrumb-item">
+                        <a th:href="@{/}">Inicio</a>
+                    </li>
+
+                    <li class="breadcrumb-item active">
+                        Mi cuenta
+                    </li>
+
+                </ol>
+
+            </nav>
+
+            <div class="row g-4">
+
+                <!-- PERFIL DEL USUARIO -->
+
+                <div class="col-lg-4">
+
+                    <div class="account-card account-profile">
+
+                        <div class="account-avatar">
+
+                            <i class="bi bi-person-fill"></i>
+
+                        </div>
+
+                        <h2 th:text="${accountName}">
+                            Cliente
+                        </h2>
+
+                        <p class="account-email"
+                           th:text="${accountEmail}">
+                            correo@ejemplo.com
+                        </p>
+
+                        <span class="account-role"
+                              th:text="${isAdmin
+                                ? 'Administrador'
+                                : 'Cliente'}">
+
+                            Cliente
+
+                        </span>
+
+                        <hr>
+
+                        <p class="account-member">
+
+                            <i class="bi bi-calendar3 me-2"></i>
+
+                            Miembro desde
+
+                            <strong th:text="${memberSince}">
+                                09/12/2026
+                            </strong>
+
+                        </p>
+
+                        <form th:action="@{/logout}"
+                              method="post">
+
+                            <button type="submit"
+                                    class="btn btn-outline-danger w-100">
+
+                                <i class="bi bi-box-arrow-right me-2"></i>
+                                Cerrar sesión
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+                <!-- INFORMACION PERSONAL -->
+
+                <div class="col-lg-8">
+
+                    <div class="account-card mb-4">
+
+                        <h2 class="account-card-title">
+
+                            <i class="bi bi-person-vcard me-2"></i>
+                            Información personal
+
+                        </h2>
+
+                        <div class="row g-4 mt-1">
+
+                            <div class="col-md-6">
+
+                                <div class="account-field">
+
+                                    <span>Nombre completo</span>
+
+                                    <strong th:text="${accountName}">
+                                        Cliente
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <div class="account-field">
+
+                                    <span>Correo electrónico</span>
+
+                                    <strong th:text="${accountEmail}">
+                                        Correo
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <div class="account-field">
+
+                                    <span>Teléfono</span>
+
+                                    <strong th:text="${accountPhone}">
+                                        Teléfono
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <div class="account-field">
+
+                                    <span>Dirección</span>
+
+                                    <strong th:text="${accountAddress}">
+                                        Dirección
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- PEDIDOS -->
+
+                    <div class="account-card mb-4"
+                         th:unless="${isAdmin}">
+
+                        <h2 class="account-card-title">
+
+                            <i class="bi bi-bag-check me-2"></i>
+                            Mis pedidos
+
+                        </h2>
+
+                        <p class="text-muted">
+
+                            Consulta el historial y estado
+                            de tus compras.
+
+                        </p>
+
+                        <button type="button"
+                                class="btn btn-dark"
+                                disabled>
+
+                            Ver mis pedidos
+
+                        </button>
+
+                        <small class="text-muted ms-2">
+                            Próximamente
+                        </small>
+
+                    </div>
+
+                    <!-- CONTINUAR COMPRANDO -->
+
+                    <div class="account-card">
+
+                        <h2 class="account-card-title">
+
+                            <i class="bi bi-shop me-2"></i>
+                            Encuentra tu próximo estilo
+
+                        </h2>
+
+                        <p class="text-muted">
+
+                            Explora nuestro catálogo y
+                            descubre tu próxima gorra favorita.
+
+                        </p>
+
+                        <a th:href="@{/catalog}"
+                           class="btn btn-shop">
+
+                            Explorar catálogo
+                            <i class="bi bi-arrow-right ms-2"></i>
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<div th:replace="~{fragments/scripts :: scripts}"></div>
+
+</body>
+</html>

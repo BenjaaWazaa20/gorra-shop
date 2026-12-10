@@ -1386,3 +1386,320 @@ a {
     background-color: #ffffff;
     color: var(--shop-black);
 }
+
+
+/* ========================================
+   AUTENTICACION - GORRA SHOP
+======================================== */
+
+.auth-section {
+    min-height: 75vh;
+    padding: 70px 0;
+    background: #f5f5f5;
+}
+
+.auth-card {
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 18px;
+    padding: 40px;
+    margin: 0 auto;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.06);
+}
+
+.auth-card-register {
+    max-width: 720px;
+}
+
+.auth-card-login {
+    max-width: 460px;
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.auth-icon {
+    width: 70px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    border-radius: 18px;
+    background: #111111;
+    color: #f97316;
+    font-size: 32px;
+}
+
+.auth-label {
+    display: block;
+    color: #f97316;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.auth-header h1 {
+    font-size: 34px;
+    font-weight: 900;
+    color: #111111;
+    margin-bottom: 12px;
+}
+
+.auth-header h1 span {
+    color: #f97316;
+}
+
+.auth-header p {
+    color: #737373;
+    font-size: 14px;
+    margin-bottom: 0;
+}
+
+.auth-card .form-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #111111;
+}
+
+.auth-card .form-control {
+    min-height: 48px;
+    border: 1px solid #dedede;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 14px;
+    background: #fafafa;
+}
+
+.auth-card .form-control:focus {
+    background: #ffffff;
+    border-color: #f97316;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.12);
+}
+
+.auth-submit {
+    min-height: 50px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 15px;
+}
+
+.auth-footer {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #eeeeee;
+    text-align: center;
+    color: #737373;
+    font-size: 14px;
+}
+
+.auth-footer a {
+    color: #c2410c;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
+
+.auth-error {
+    color: #dc2626;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.auth-back {
+    color: #737373;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.auth-back:hover {
+    color: #c2410c;
+}
+
+/* AUTENTICACION RESPONSIVE */
+
+@media (max-width: 575.98px) {
+
+    .auth-section {
+        padding: 35px 0;
+    }
+
+    .auth-card {
+        padding: 25px 20px;
+        border-radius: 12px;
+    }
+
+    .auth-header h1 {
+        font-size: 27px;
+    }
+
+    .auth-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 27px;
+    }
+}
+
+
+
+/* ========================================
+   MENU DE USUARIO
+======================================== */
+
+.shop-user-menu {
+    min-width: 220px;
+    padding: 8px;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+}
+
+.shop-user-menu .dropdown-item {
+    padding: 12px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #111111;
+}
+
+.shop-user-menu .dropdown-item:hover {
+    background: #fff7ed;
+    color: #ea580c;
+}
+
+.shop-user-menu .logout-button {
+    color: #dc2626;
+}
+
+.shop-user-menu .logout-button:hover {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.shop-user-menu form {
+    margin: 0;
+}
+
+
+/* ========================================
+   MI CUENTA - GORRA SHOP
+======================================== */
+
+.account-section {
+    min-height: 65vh;
+    background: #f5f5f5;
+}
+
+.account-card {
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.04);
+}
+
+.account-profile {
+    text-align: center;
+}
+
+.account-avatar {
+    width: 100px;
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    background: #111111;
+    color: #f97316;
+    border-radius: 50%;
+    font-size: 48px;
+}
+
+.account-profile h2 {
+    font-size: 24px;
+    font-weight: 900;
+    color: #111111;
+    overflow-wrap: anywhere;
+}
+
+.account-email {
+    font-size: 14px;
+    color: #737373;
+    overflow-wrap: anywhere;
+}
+
+.account-role {
+    display: inline-block;
+    background: #fff7ed;
+    color: #c2410c;
+    border-radius: 20px;
+    padding: 6px 18px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.account-member {
+    color: #737373;
+    font-size: 13px;
+    margin: 20px 0;
+}
+
+.account-card-title {
+    font-size: 21px;
+    font-weight: 800;
+    color: #111111;
+    margin-bottom: 20px;
+}
+
+.account-card-title i {
+    color: #f97316;
+}
+
+.account-field {
+    background: #fafafa;
+    border: 1px solid #eeeeee;
+    border-radius: 10px;
+    padding: 16px;
+    height: 100%;
+}
+
+.account-field span {
+    display: block;
+    color: #737373;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.account-field strong {
+    display: block;
+    font-size: 15px;
+    color: #111111;
+    overflow-wrap: anywhere;
+}
+
+/* MI CUENTA RESPONSIVE */
+
+@media (max-width: 575.98px) {
+
+    .account-card {
+        padding: 22px;
+    }
+
+    .account-card-title {
+        font-size: 18px;
+    }
+
+    .account-avatar {
+        width: 80px;
+        height: 80px;
+        font-size: 38px;
+    }
+}
