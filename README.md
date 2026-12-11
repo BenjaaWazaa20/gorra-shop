@@ -1,806 +1,213 @@
+# 🧢 GORRA SHOP
 
+## Proyecto Final — Base de Datos IV
 
-\# 🧢 GORRA SHOP
+GORRA SHOP es una aplicación web de comercio electrónico orientada a la venta de gorras. Permite consultar productos, registrar clientes, gestionar un carrito, generar pedidos y administrar el catálogo mediante una interfaz responsiva.
 
+## Objetivo
 
+Implementar un sistema web con arquitectura MVC, base de datos NoSQL, operaciones CRUD, consultas personalizadas, referencias, documentos embebidos, índices y reportes estadísticos.
 
-\## Proyecto Final — Base de Datos IV
+## Tecnologías
 
-
-
-GORRA SHOP es una aplicación web de comercio electrónico
-
-orientada a la venta de gorras, desarrollada con Java,
-
-Spring Boot y MongoDB.
-
-
-
-El sistema permite consultar productos, realizar búsquedas,
-
-administrar un carrito de compras, registrar clientes,
-
-generar pedidos y administrar el catálogo mediante una
-
-interfaz web responsiva.
-
-
-
-\## Objetivo
-
-
-
-Desarrollar un sistema web funcional que implemente una
-
-base de datos NoSQL, operaciones CRUD, consultas
-
-personalizadas, documentos embebidos, referencias,
-
-índices y reportes mediante agregaciones de MongoDB.
-
-
-
-\## Tecnologías utilizadas
-
-
-
-| Tecnología | Versión |
-
+| Tecnología | Versión o función |
 |---|---|
-
-| Java JDK | 25 |
-
+| Java | JDK 25 |
 | Spring Boot | 4.2.0 |
-
-| Spring Data MongoDB | Incluido en Spring Boot |
-
-| Spring Security | Incluido en Spring Boot |
-
+| Spring Data MongoDB | Persistencia |
+| Spring Security | Autenticación y autorización |
 | MongoDB | 8.0 |
-
-| Thymeleaf | Motor de plantillas |
-
+| Thymeleaf | Plantillas HTML |
 | Bootstrap | 5 |
+| Docker Compose | Infraestructura local |
+| Maven Wrapper | Compilación |
 
-| Docker | Docker Compose |
+## Funcionalidades
 
-| Maven | Maven Wrapper |
+**Cliente:** catálogo, búsqueda por nombre o marca, filtros por categoría y precio, ordenamiento, detalle de productos, carrito, registro, inicio de sesión, cuenta personal y confirmación de pedidos con validación de precios y existencias.
 
-| Git y GitHub | Control de versiones |
+**Administrador:** panel protegido por roles, CRUD web de gorras y categorías, gestión de existencias, reportes y API REST de usuarios, categorías, gorras y pedidos.
 
+## Arquitectura
 
+El backend se organiza en capas Model, Repository, Service, Controller, DTO, Config y Exception. Las vistas Thymeleaf utilizan fragmentos reutilizables y recursos estáticos CSS, JavaScript e imágenes.
 
-\## Funcionalidades
+## Base de datos
 
+Base de datos: `gorra_shop`.
 
-
-\### Cliente
-
-
-
-\- Página principal.
-
-\- Catálogo de productos.
-
-\- Búsqueda por nombre o marca.
-
-\- Filtros por categoría y precio.
-
-\- Ordenamiento de productos por precio.
-
-\- Detalle de productos.
-
-\- Carrito de compras.
-
-\- Registro e inicio de sesión.
-
-\- Consulta de información personal.
-
-\- Confirmación de pedidos.
-
-\- Validación de precios y existencias.
-
-
-
-\### Administrador
-
-
-
-\- Panel administrativo protegido por roles.
-
-\- CRUD completo de gorras desde la interfaz web.
-
-\- CRUD completo de categorías desde la interfaz web.
-
-\- Administración del catálogo y existencias.
-
-\- Reportes estadísticos de ventas e inventario.
-
-\- API REST para usuarios, categorías, productos y pedidos.
-
-
-
-\## Arquitectura
-
-
-
-El sistema utiliza una arquitectura MVC organizada
-
-en las siguientes capas:
-
-
-
-\- Model: entidades y documentos MongoDB.
-
-\- Repository: acceso a la base de datos.
-
-\- Service: lógica de negocio.
-
-\- Controller: controladores MVC y REST.
-
-\- DTO: transferencia y validación de datos.
-
-\- Config: configuración y seguridad.
-
-\- Exception: manejo de excepciones.
-
-\- Templates: vistas Thymeleaf.
-
-\- Static: estilos, imágenes y JavaScript.
-
-
-
-\## Base de datos
-
-
-
-Nombre de la base de datos: `gorra\_shop`.
-
-
-
-\### Colecciones
-
-
-
-| Colección | Descripción | Registros iniciales |
-
+| Colección | Descripción | Documentos iniciales |
 |---|---|---:|
+| `users` | Usuarios | 20 |
+| `categories` | Categorías | 20 |
+| `caps` | Gorras | 20 |
+| `orders` | Pedidos | 20 |
+| **Total** | | **80** |
 
-| users | Usuarios y clientes | 20 |
+### Referencias y documentos embebidos
 
-| categories | Categorías de productos | 20 |
+- `caps.categoryId` referencia `categories._id`.
+- `orders.userId` referencia `users._id`.
+- `orders.products.capId` referencia `caps._id`.
+- Cada pedido contiene un arreglo embebido `products` con identificador, nombre, cantidad y precio de cada producto.
+- Los identificadores utilizan ObjectId y los importes Decimal128.
 
-| caps | Gorras y existencias | 20 |
-
-| orders | Pedidos de clientes | 20 |
-
-
-
-Total inicial: 80 documentos.
-
-
-
-\### Referencias
-
-
-
-\- caps.categoryId referencia categories.\_id.
-
-\- orders.userId referencia users.\_id.
-
-\- orders.products.capId referencia caps.\_id.
-
-
-
-\### Documentos embebidos
-
-
-
-La colección orders contiene un arreglo products
-
-con los productos de cada pedido.
-
-
-
-Ejemplo:
-
-
-
-```json
-
-{
-
-&#x20; "status": "PENDING",
-
-&#x20; "total": 998,
-
-&#x20; "products": \[
-
-&#x20;   {
-
-&#x20;     "name": "Black Crown",
-
-&#x20;     "quantity": 1,
-
-&#x20;     "price": 599
-
-&#x20;   },
-
-&#x20;   {
-
-&#x20;     "name": "Sport Runner",
-
-&#x20;     "quantity": 1,
-
-&#x20;     "price": 399
-
-&#x20;   }
-
-&#x20; ]
-
-}
-
-```
-
-
-
-Ejemplo simplificado; los documentos reales incluyen
-
-identificadores ObjectId y valores monetarios Decimal128.
-
-
-
-\### Índices personalizados
-
-
+### Índices personalizados
 
 | Colección | Índice | Campos |
-
 |---|---|---|
+| users | idx_users_email | email (único) |
+| categories | idx_categories_name | name (único) |
+| caps | idx_caps_category_price | categoryId, price |
+| orders | idx_orders_status | status |
 
-| users | idx\_users\_email | email (único) |
+## Consultas personalizadas
 
-| categories | idx\_categories\_name | name (único) |
+`CapRepository` implementa tres consultas nativas de MongoDB mediante `@Query`, conectadas al catálogo web:
 
-| caps | idx\_caps\_category\_price | categoryId, price |
+1. Rango de precios (`$gte`, `$lte`).
+2. Categoría y rango de precios.
+3. Nombre o marca (`$or`, `$regex`).
 
-| orders | idx\_orders\_status | status |
+## Reportes estadísticos
 
+El panel utiliza Aggregation Pipeline mediante MongoTemplate:
 
+1. Resumen de ventas.
+2. Productos más vendidos.
+3. Ventas por categoría.
+4. Ventas mensuales.
+5. Mejores clientes.
+6. Resumen de inventario.
+7. Productos con stock bajo.
+8. Estado de pedidos.
 
-\## Consultas personalizadas
+## Seguridad
 
+Autenticación con Spring Security, hash BCrypt, roles USER y ADMIN, protección CSRF, validación de formularios y protección de rutas administrativas. No se incluyen contraseñas administrativas predeterminadas.
 
+## Instalación y ejecución
 
-El repositorio CapRepository implementa tres consultas
+Requisitos: Java JDK 25, Docker Desktop en ejecución, Git y conexión a Internet. Los comandos siguientes están destinados a Windows PowerShell y a una instalación nueva.
 
-mediante la anotación @Query y sintaxis nativa de MongoDB:
-
-
-
-1\. Búsqueda por rango de precios mediante $gte y $lte.
-
-2\. Búsqueda por categoría y rango de precios.
-
-3\. Búsqueda por nombre o marca mediante $or y $regex.
-
-
-
-Las tres consultas están conectadas con los filtros
-
-de la interfaz web del catálogo.
-
-
-
-\## Reportes estadísticos
-
-
-
-Los reportes utilizan Aggregation Pipeline de MongoDB
-
-mediante MongoTemplate.
-
-
-
-El panel administrativo presenta ocho reportes:
-
-
-
-1\. Resumen de ventas.
-
-2\. Productos más vendidos.
-
-3\. Ventas por categoría.
-
-4\. Ventas mensuales.
-
-5\. Mejores clientes.
-
-6\. Resumen de inventario.
-
-7\. Productos con stock bajo.
-
-8\. Estado de pedidos.
-
-
-
-Se utilizan operadores como $match, $group, $sum,
-
-$avg, $lookup, $unwind, $sort, $project y $limit.
-
-
-
-\## Seguridad
-
-
-
-\- Autenticación mediante Spring Security.
-
-\- Contraseñas cifradas mediante hash BCrypt.
-
-\- Roles USER y ADMIN.
-
-\- Protección de rutas administrativas.
-
-\- Protección CSRF.
-
-\- Validación de formularios.
-
-\- Administración de sesiones.
-
-\- Restricciones de eliminación de documentos relacionados.
-
-
-
-\## Requisitos de instalación
-
-
-
-\- Java JDK 25.
-
-\- Docker Desktop en ejecución.
-
-\- Git.
-
-\- Conexión a Internet para descargar dependencias.
-
-
-
-Los siguientes comandos están preparados para
-
-Windows PowerShell.
-
-
-
-\## Instalación y ejecución
-
-
-
-\### 1. Clonar el repositorio
-
-
+### 1. Clonar el repositorio
 
 ```powershell
-
 git clone https://github.com/BenjaaWazaa20/gorra-shop.git
-
 cd gorra-shop
-
 ```
 
-
-
-\### 2. Iniciar MongoDB
-
-
+### 2. Iniciar MongoDB
 
 ```powershell
-
 docker compose up -d
-
-```
-
-
-
-Comprobar que el contenedor esté ejecutándose:
-
-
-
-```powershell
-
 docker ps
-
 ```
 
-
-
-\### 3. Configurar el Replica Set
-
-
-
-En una instalación nueva, ejecutar:
-
-
+### 3. Inicializar el Replica Set
 
 ```powershell
-
-docker exec gorra-shop-mongodb mongosh --eval 'rs.initiate({\_id:"rs0",members:\[{\_id:0,host:"localhost:27017"}]})'
-
+docker exec gorra-shop-mongodb mongosh --eval "rs.initiate({_id:'rs0',members:[{_id:0,host:'localhost:27017'}]})"
 ```
 
-
-
-Esperar unos segundos y verificar:
-
-
+Esperar unos segundos y verificar que el resultado sea `true`:
 
 ```powershell
-
-docker exec gorra-shop-mongodb mongosh --eval "rs.status().myState"
-
+docker exec gorra-shop-mongodb mongosh --eval "db.hello().isWritablePrimary"
 ```
 
+Si el Replica Set ya está inicializado, omitir `rs.initiate()`.
 
+### 4. Cargar los datos iniciales
 
-El resultado esperado es 1, correspondiente al
-
-estado PRIMARY.
-
-
-
-Si el Replica Set ya está inicializado, no es necesario
-
-volver a ejecutar rs.initiate().
-
-
-
-\### 4. Copiar los scripts de MongoDB
-
-
-
-Desde la raíz del proyecto:
-
-
+Desde la raíz del repositorio:
 
 ```powershell
-
-docker cp .\\database\\init.js gorra-shop-mongodb:/tmp/init.js
-
-docker cp .\\database\\seed.js gorra-shop-mongodb:/tmp/seed.js
-
-docker cp .\\database\\verify.js gorra-shop-mongodb:/tmp/verify.js
-
-docker cp .\\database\\migration-001.js gorra-shop-mongodb:/tmp/migration-001.js
-
-docker cp .\\database\\migration-002.js gorra-shop-mongodb:/tmp/migration-002.js
-
-```
-
-
-
-\### 5. Inicializar la base de datos
-
-
-
-```powershell
-
+docker cp database/init.js gorra-shop-mongodb:/tmp/init.js
+docker cp database/seed.js gorra-shop-mongodb:/tmp/seed.js
+docker cp database/verify.js gorra-shop-mongodb:/tmp/verify.js
 docker exec gorra-shop-mongodb mongosh --file /tmp/init.js
-
 docker exec gorra-shop-mongodb mongosh --file /tmp/seed.js
-
-docker exec gorra-shop-mongodb mongosh --file /tmp/migration-001.js
-
-docker exec gorra-shop-mongodb mongosh --file /tmp/migration-002.js
-
-```
-
-
-
-\### 6. Verificar los datos iniciales
-
-
-
-```powershell
-
 docker exec gorra-shop-mongodb mongosh --file /tmp/verify.js
-
 ```
 
+La verificación de cantidades originales debe realizarse antes de registrar nuevos usuarios o pedidos. Los scripts `migration-001.js` y `migration-002.js` se conservan para actualizar instalaciones anteriores.
 
-
-El script verifica las colecciones, los registros
-
-iniciales, las referencias, los documentos embebidos,
-
-los totales de pedidos y los índices.
-
-
-
-Debe ejecutarse antes de registrar nuevos usuarios
-
-o generar nuevos pedidos, ya que comprueba las
-
-cantidades originales de los datos de prueba.
-
-
-
-\### 7. Compilar el proyecto
-
-
+### 5. Compilar
 
 ```powershell
-
 cd backend/gorra-shop
-
-.\\mvnw.cmd clean compile
-
+.\mvnw.cmd clean compile
 ```
 
-
-
-\### 8. Crear una cuenta administrativa
-
-
-
-Configurar las siguientes variables de entorno:
-
-
+### 6. Configurar la cuenta administrativa
 
 ```powershell
-
-$env:GORRA\_ADMIN\_EMAIL = "admin@gorrashop.com"
-
+$env:GORRA_ADMIN_EMAIL = "admin@gorrashop.com"
 $password = Read-Host "Contrasena del administrador" -AsSecureString
-
-$env:GORRA\_ADMIN\_PASSWORD = \[System.Net.NetworkCredential]::new("", $password).Password
-
+$env:GORRA_ADMIN_PASSWORD = [System.Net.NetworkCredential]::new("", $password).Password
 ```
 
+Elegir una contraseña de al menos 12 caracteres y máximo 72 bytes. La cuenta se crea al iniciar la aplicación si el correo no existe previamente.
 
-
-La contraseña debe tener al menos 12 caracteres
-
-y no superar los 72 bytes.
-
-
-
-El sistema creará automáticamente la cuenta
-
-administrativa durante el arranque, siempre que
-
-el correo indicado no exista previamente.
-
-
-
-No se incluyen contraseñas administrativas
-
-predeterminadas en el repositorio.
-
-
-
-\### 9. Ejecutar la aplicación
-
-
+### 7. Ejecutar
 
 Desde la misma terminal:
 
-
-
 ```powershell
-
-.\\mvnw.cmd spring-boot:run
-
+.\mvnw.cmd spring-boot:run
 ```
 
+Abrir [http://localhost:8080](http://localhost:8080). Para acceder al panel administrativo, iniciar sesión con la cuenta creada. Los clientes pueden registrarse desde la interfaz web.
 
-
-Abrir en el navegador:
-
-
-
-http://localhost:8080
-
-
-
-Una vez creada la cuenta administrativa, las variables
-
-de entorno pueden retirarse al detener la aplicación:
-
-
+Después de detener la aplicación, se pueden retirar las variables de entorno sin eliminar la cuenta almacenada:
 
 ```powershell
-
-Remove-Item Env:GORRA\_ADMIN\_EMAIL -ErrorAction SilentlyContinue
-
-Remove-Item Env:GORRA\_ADMIN\_PASSWORD -ErrorAction SilentlyContinue
-
+Remove-Item Env:GORRA_ADMIN_EMAIL -ErrorAction SilentlyContinue
+Remove-Item Env:GORRA_ADMIN_PASSWORD -ErrorAction SilentlyContinue
 Remove-Variable password -ErrorAction SilentlyContinue
-
 ```
 
+## Rutas principales
 
-
-La cuenta permanece almacenada en MongoDB.
-
-
-
-\## Rutas principales
-
-
-
-| Ruta | Descripción |
-
+| Ruta | Función |
 |---|---|
+| `/` | Inicio |
+| `/catalog` | Catálogo |
+| `/cart` | Carrito |
+| `/login` | Inicio de sesión |
+| `/register` | Registro |
+| `/account` | Cuenta personal |
+| `/checkout` | Confirmación de pedido |
+| `/admin` | Panel administrativo |
+| `/admin/caps` | CRUD de gorras |
+| `/admin/categories` | CRUD de categorías |
+| `/admin/reports` | Reportes |
 
-| / | Página principal |
+La API REST está protegida por el rol ADMIN: `/api/users`, `/api/categories`, `/api/caps`, `/api/orders` y `/api/reports`.
 
-| /catalog | Catálogo |
-
-| /cart | Carrito de compras |
-
-| /login | Inicio de sesión |
-
-| /register | Registro de clientes |
-
-| /account | Cuenta personal |
-
-| /checkout | Confirmación de pedido |
-
-| /admin | Panel administrativo |
-
-| /admin/caps | CRUD de gorras |
-
-| /admin/categories | CRUD de categorías |
-
-| /admin/reports | Reportes estadísticos |
-
-
-
-\## API REST
-
-
-
-Las rutas de la API están protegidas mediante
-
-el rol ADMIN.
-
-
-
-\- /api/users
-
-\- /api/categories
-
-\- /api/caps
-
-\- /api/orders
-
-\- /api/reports
-
-
-
-\## Scripts de base de datos
-
-
+## Scripts de base de datos
 
 | Archivo | Función |
-
 |---|---|
+| `init.js` | Colecciones e índices |
+| `seed.js` | Datos iniciales |
+| `verify.js` | Verificación de datos e integridad |
+| `migration-001.js` | Actualización de estructura |
+| `migration-002.js` | Actualización de atributos de seguridad |
 
-| init.js | Creación de colecciones e índices |
+## Pruebas
 
-| seed.js | Carga de datos iniciales |
+Una ejecución anterior de la suite automatizada obtuvo 99 pruebas sin fallos ni errores. Las funcionalidades posteriores se comprobaron mediante compilación y pruebas manuales de compra, CRUD, filtros, seguridad y reportes. La suite completa no se ha vuelto a ejecutar después de las últimas modificaciones. Las pruebas dependientes de los datos originales requieren una base de prueba preparada con esos registros.
 
-| verify.js | Verificación de datos e integridad |
+## Alcance y limitaciones
 
-| migration-001.js | Actualización de estructura de datos |
+Proyecto académico para desarrollo local. Los pedidos actualizan existencias, pero no realizan cobros reales. El CRUD web administrativo se concentra en gorras y categorías; usuarios y pedidos disponen de operaciones REST. Los pedidos se cancelan en lugar de eliminarse físicamente. MongoDB utiliza un Replica Set de un solo nodo. La instalación completa desde un clon nuevo no se ha verificado de extremo a extremo.
 
-| migration-002.js | Actualización de atributos de seguridad |
+## Repositorio
 
+[GORRA SHOP en GitHub](https://github.com/BenjaaWazaa20/gorra-shop)
 
+---
 
-\## Pruebas
-
-
-
-El proyecto incluye pruebas automatizadas de
-
-repositorios, servicios, validaciones, seguridad,
-
-autenticación, carrito, pedidos y reportes.
-
-
-
-Se obtuvo una ejecución previa de 99 pruebas
-
-automatizadas sin errores ni fallos.
-
-
-
-Las funcionalidades incorporadas posteriormente
-
-fueron comprobadas mediante compilación y pruebas
-
-funcionales manuales, incluyendo:
-
-
-
-\- Registro e inicio de sesión.
-
-\- Carrito y confirmación de pedidos.
-
-\- Validación de existencias y precios.
-
-\- CRUD web de gorras y categorías.
-
-\- Consultas personalizadas.
-
-\- Acceso administrativo.
-
-\- Reportes estadísticos.
-
-
-
-La suite automatizada completa no se ha vuelto a
-
-ejecutar después de las últimas modificaciones.
-
-
-
-Las pruebas que dependen de los datos iniciales
-
-deben ejecutarse sobre una base de datos de prueba
-
-preparada con los registros originales.
-
-
-
-\## Alcance y limitaciones
-
-
-
-GORRA SHOP es un proyecto académico.
-
-
-
-El proceso de compra genera pedidos y actualiza
-
-existencias, pero no realiza cobros bancarios reales.
-
-
-
-El CRUD administrativo web se concentra en gorras
-
-y categorías. Los usuarios y pedidos cuentan con
-
-operaciones mediante la API REST.
-
-
-
-Los pedidos se cancelan en lugar de eliminarse
-
-físicamente para conservar su información histórica.
-
-
-
-MongoDB está configurado para desarrollo local
-
-mediante un Replica Set de un solo nodo.
-
-
-
-\## Repositorio
-
-
-
-https://github.com/BenjaaWazaa20/gorra-shop
-
-
-
-\---
-
-
-
-GORRA SHOP — TU ESTILO. TUS REGLAS.
-
-
-
+**GORRA SHOP — TU ESTILO. TUS REGLAS.**
