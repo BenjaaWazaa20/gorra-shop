@@ -136,11 +136,45 @@ public class OrderService {
     }
 
     // ==========================================
-    // 6. CREAR PEDIDO
+    // 6. CREAR PEDIDO DESDE API REST
     // ==========================================
 
     @Transactional
     public Order create(OrderDto dto) {
+
+        return createInternal(dto, null);
+    }
+
+    // ==========================================
+    // 7. CREAR PEDIDO VALIDANDO PRECIOS
+    // ==========================================
+
+    @Transactional
+    public Order createWithExpectedPrices(
+            OrderDto dto,
+            Map<ObjectId, BigDecimal> expectedPrices) {
+
+        if (expectedPrices == null
+                || expectedPrices.isEmpty()) {
+
+            throw new BadRequestException(
+                "Los precios esperados son obligatorios"
+            );
+        }
+
+        return createInternal(
+            dto,
+            Map.copyOf(expectedPrices)
+        );
+    }
+
+    // ==========================================
+    // 8. LOGICA INTERNA DE CREACION
+    // ==========================================
+
+    private Order createInternal(
+            OrderDto dto,
+            Map<ObjectId, BigDecimal> expectedPrices) {
 
         if (dto == null) {
 
@@ -175,6 +209,36 @@ public class OrderService {
             // Obtener precio real desde MongoDB
 
             BigDecimal price = cap.getPrice();
+
+            // Validar precio aceptado por el cliente
+
+            if (expectedPrices != null) {
+
+                BigDecimal expectedPrice =
+                    expectedPrices.get(capId);
+
+                if (expectedPrice == null) {
+
+                    throw new BadRequestException(
+                        "No se encontro el precio esperado de: "
+                            + cap.getName()
+                    );
+                }
+
+                if (price.compareTo(expectedPrice) != 0) {
+
+                    throw new ConflictException(
+                        "El precio de " + cap.getName()
+                            + " ha cambiado de $"
+                            + expectedPrice.toPlainString()
+                            + " a $"
+                            + price.toPlainString()
+                            + ". Revisa tu carrito antes de confirmar."
+                    );
+                }
+            }
+
+            // Calcular subtotal
 
             BigDecimal subtotal = price.multiply(
                 BigDecimal.valueOf(quantity)
@@ -219,7 +283,7 @@ public class OrderService {
     }
 
     // ==========================================
-    // 7. CAMBIAR ESTADO DEL PEDIDO
+    // 9. CAMBIAR ESTADO DEL PEDIDO
     // ==========================================
 
     @Transactional
@@ -280,7 +344,7 @@ public class OrderService {
     }
 
     // ==========================================
-    // 8. CANCELAR PEDIDO
+    // 10. CANCELAR PEDIDO
     // ==========================================
 
     @Transactional
@@ -292,7 +356,7 @@ public class OrderService {
     }
 
     // ==========================================
-    // 9. LOGICA INTERNA DE CANCELACION
+    // 11. LOGICA INTERNA DE CANCELACION
     // ==========================================
 
     private Order cancelOrder(Order order) {
@@ -355,7 +419,7 @@ public class OrderService {
     }
 
     // ==========================================
-    // 10. AGRUPAR PRODUCTOS REPETIDOS
+    // 12. AGRUPAR PRODUCTOS REPETIDOS
     // ==========================================
 
     private Map<ObjectId, Integer> groupProducts(
@@ -406,7 +470,7 @@ public class OrderService {
     }
 
     // ==========================================
-    // 11. VALIDAR CLIENTE
+    // 13. VALIDAR CLIENTE
     // ==========================================
 
     private void validateUser(ObjectId userId) {
@@ -421,7 +485,7 @@ public class OrderService {
     }
 
     // ==========================================
-    // 12. BUSCAR GORRA
+    // 14. BUSCAR GORRA
     // ==========================================
 
     private Cap findCap(ObjectId capId) {
@@ -436,7 +500,7 @@ public class OrderService {
     }
 
     // ==========================================
-    // 13. VALIDAR DISPONIBILIDAD
+    // 15. VALIDAR DISPONIBILIDAD
     // ==========================================
 
     private void validateAvailableCap(
@@ -488,7 +552,7 @@ public class OrderService {
     }
 
     // ==========================================
-    // 14. VALIDAR OBJECTID
+    // 16. VALIDAR OBJECTID
     // ==========================================
 
     private ObjectId parseObjectId(String id) {

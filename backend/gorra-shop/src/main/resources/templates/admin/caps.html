@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('Administrar gorras')}">
+</head>
+
+<body class="bg-light">
+
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<section class="catalog-header">
+    <div class="container">
+        <span class="hero-label">ADMINISTRACIÓN</span>
+        <h1>GESTIÓN DE GORRAS</h1>
+        <p>Administra el catálogo y las existencias.</p>
+    </div>
+</section>
+
+<main class="container py-5">
+
+    <a th:href="@{/admin}"
+       class="btn btn-outline-dark mb-4">
+        <i class="bi bi-arrow-left me-2"></i>
+        Volver al panel
+    </a>
+
+    <div th:if="${successMessage != null}"
+         class="alert alert-success"
+         th:text="${successMessage}">
+    </div>
+
+    <div th:if="${errorMessage != null}"
+         class="alert alert-danger"
+         th:text="${errorMessage}">
+    </div>
+
+    <div class="card border-0 shadow-sm mb-5">
+
+        <div class="card-body p-4">
+
+            <h3 class="fw-bold mb-4"
+                th:text="${editId == '' ? 'Registrar gorra' : 'Editar gorra'}">
+                Registrar gorra
+            </h3>
+
+            <form th:action="@{/admin/caps/save}"
+                  th:object="${capDto}"
+                  method="post">
+
+                <input type="hidden"
+                       name="id"
+                       th:value="${editId}">
+
+                <div th:if="${#fields.hasAnyErrors()}"
+                     class="alert alert-danger">
+
+                    <div th:each="error : ${#fields.allErrors()}"
+                         th:text="${error}">
+                    </div>
+
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Nombre</label>
+                        <input type="text"
+                               class="form-control"
+                               th:field="*{name}"
+                               maxlength="100"
+                               required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Marca</label>
+                        <input type="text"
+                               class="form-control"
+                               th:field="*{brand}"
+                               maxlength="100"
+                               required>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Descripción</label>
+                        <textarea class="form-control"
+                                  th:field="*{description}"
+                                  rows="3"
+                                  maxlength="500"
+                                  required></textarea>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Precio (MXN)</label>
+                        <input type="number"
+                               class="form-control"
+                               th:field="*{price}"
+                               min="0.01"
+                               step="0.01"
+                               required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Existencias</label>
+                        <input type="number"
+                               class="form-control"
+                               th:field="*{stock}"
+                               min="0"
+                               required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Categoría</label>
+
+                        <select class="form-select"
+                                th:field="*{categoryId}"
+                                required>
+
+                            <option value="">
+                                Selecciona una categoría
+                            </option>
+
+                            <option th:each="category : ${categories}"
+                                    th:value="${category.id.toHexString()}"
+                                    th:text="${category.name}">
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-8">
+                        <label class="form-label">
+                            Ruta de la imagen
+                        </label>
+
+                        <input type="text"
+                               class="form-control"
+                               th:field="*{image}"
+                               maxlength="500"
+                               placeholder="/images/caps/cap-1.jpg">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Estado</label>
+
+                        <select class="form-select"
+                                th:field="*{active}">
+
+                            <option value="true">Activo</option>
+                            <option value="false">Inactivo</option>
+
+                        </select>
+                    </div>
+
+                    <div class="col-12 mt-4">
+
+                        <button type="submit"
+                                class="btn btn-shop">
+
+                            <i class="bi bi-floppy me-2"></i>
+                            Guardar gorra
+
+                        </button>
+
+                        <a th:href="@{/admin/caps}"
+                           class="btn btn-outline-secondary">
+                            Cancelar
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body p-4">
+
+            <h3 class="fw-bold mb-4">Gorras registradas</h3>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-dark">
+                    <tr>
+                        <th>Imagen</th>
+                        <th>Nombre</th>
+                        <th>Marca</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="cap : ${caps}">
+
+                        <td>
+                            <img th:src="${cap.image}"
+                                 th:alt="${cap.name}"
+                                 width="65"
+                                 height="65"
+                                 class="rounded object-fit-cover">
+                        </td>
+
+                        <td th:text="${cap.name}"></td>
+
+                        <td th:text="${cap.brand}"></td>
+
+                        <td th:text="${'$' + #numbers.formatDecimal(cap.price, 1, 'COMMA', 2, 'POINT')}">
+                        </td>
+
+                        <td th:text="${cap.stock}"></td>
+
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${cap.active ? 'bg-success' : 'bg-secondary'}"
+                                  th:text="${cap.active ? 'Activo' : 'Inactivo'}">
+                            </span>
+                        </td>
+
+                        <td class="text-nowrap">
+
+                            <a th:href="@{/admin/caps/edit/{id}(id=${cap.id.toHexString()})}"
+                               class="btn btn-sm btn-outline-dark"
+                               title="Editar">
+
+                                <i class="bi bi-pencil"></i>
+
+                            </a>
+
+                            <form th:action="@{/admin/caps/delete/{id}(id=${cap.id.toHexString()})}"
+                                  method="post"
+                                  class="d-inline"
+                                  onsubmit="return confirm('¿Deseas eliminar esta gorra?');">
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger"
+                                        title="Eliminar">
+
+                                    <i class="bi bi-trash"></i>
+
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<div th:replace="~{fragments/scripts :: scripts}"></div>
+
+</body>
+</html>

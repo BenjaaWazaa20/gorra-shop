@@ -148,6 +148,21 @@ public class CapService {
         );
     }
 
+
+// Buscar productos por nombre o marca
+public List<Cap> searchByNameOrBrand(String search) {
+
+    validateSearch(search);
+
+    String safeSearch =
+        java.util.regex.Pattern.quote(search.trim());
+
+    return filterVisible(
+        capRepository.searchByNameOrBrand(safeSearch)
+    );
+}
+
+
     // Buscar gorras por marca
     public List<Cap> searchByBrand(String brand) {
 

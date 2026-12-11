@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('Pedido realizado')}">
+</head>
+
+<body>
+
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<section class="checkout-success-section">
+
+    <div class="container">
+
+        <div class="checkout-success-card">
+
+            <div class="checkout-success-icon">
+                <i class="bi bi-check-lg"></i>
+            </div>
+
+            <span class="checkout-success-label">
+                PEDIDO REGISTRADO
+            </span>
+
+            <h1>¡Gracias por tu compra!</h1>
+
+            <p class="checkout-success-description">
+                Tu pedido ha sido registrado correctamente.
+                Gracias por elegir GORRA SHOP.
+            </p>
+
+            <div class="checkout-success-details">
+
+                <div class="checkout-success-row">
+
+                    <span>
+                        <i class="bi bi-hash"></i>
+                        Número de pedido
+                    </span>
+
+                    <strong th:text="${orderId}">
+                        Identificador
+                    </strong>
+
+                </div>
+
+                <div class="checkout-success-row">
+
+                    <span>
+                        <i class="bi bi-credit-card"></i>
+                        Total del pedido
+                    </span>
+
+                    <strong class="checkout-success-total"
+                            th:text="${'$' + #numbers.formatDecimal(orderTotal, 1, 'COMMA', 2, 'POINT') + ' MXN'}">
+                        $0.00 MXN
+                    </strong>
+
+                </div>
+
+                <div class="checkout-success-row">
+
+                    <span>
+                        <i class="bi bi-clock"></i>
+                        Estado
+                    </span>
+
+                    <strong class="checkout-success-status"
+                            th:text="${orderStatus == 'PENDING' ? 'Pago pendiente' : orderStatus}">
+                        Pago pendiente
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="checkout-success-info">
+
+                <i class="bi bi-info-circle"></i>
+
+                <p>
+                    Tu pedido se encuentra pendiente de pago.
+                    No se ha realizado ningún cargo bancario.
+                </p>
+
+            </div>
+
+            <div class="checkout-success-actions">
+
+                <a th:href="@{/catalog}"
+                   class="checkout-success-primary">
+
+                    <i class="bi bi-bag me-2"></i>
+                    Seguir comprando
+
+                </a>
+
+                <a th:href="@{/account}"
+                   class="checkout-success-secondary">
+
+                    <i class="bi bi-person me-2"></i>
+                    Ir a mi cuenta
+
+                </a>
+
+            </div>
+
+            <a th:href="@{/}"
+               class="checkout-success-home">
+
+                <i class="bi bi-house me-1"></i>
+                Volver al inicio
+
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<div th:replace="~{fragments/scripts :: scripts}"></div>
+
+</body>
+</html>

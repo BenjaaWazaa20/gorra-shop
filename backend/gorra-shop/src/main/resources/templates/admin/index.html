@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('Administración')}">
+</head>
+
+<body class="bg-light">
+
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<section class="catalog-header">
+    <div class="container">
+        <span class="hero-label">GORRA SHOP</span>
+        <h1>PANEL DE ADMINISTRACIÓN</h1>
+        <p>Gestiona los productos, categorías y estadísticas de tu tienda.</p>
+    </div>
+</section>
+
+<main class="container py-5">
+
+    <div class="row g-4 mb-5">
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <i class="bi bi-box-seam fs-2 text-warning"></i>
+                    <p class="text-muted mt-3 mb-1">
+                        Gorras registradas
+                    </p>
+                    <h2 th:text="${totalCaps}">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <i class="bi bi-tags fs-2 text-warning"></i>
+                    <p class="text-muted mt-3 mb-1">
+                        Categorías registradas
+                    </p>
+                    <h2 th:text="${totalCategories}">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <i class="bi bi-exclamation-triangle fs-2 text-danger"></i>
+                    <p class="text-muted mt-3 mb-1">
+                        Productos con stock bajo
+                    </p>
+                    <h2 th:text="${lowStock}">0</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <h2 class="fw-bold mb-4">Gestión de la tienda</h2>
+
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4 d-flex flex-column">
+                    <i class="bi bi-box-seam fs-1"></i>
+                    <h3 class="mt-3">Gorras</h3>
+                    <p class="text-muted">
+                        Registra, consulta, actualiza y elimina
+                        productos del catálogo.
+                    </p>
+                    <a th:href="@{/admin/caps}"
+                       class="btn btn-shop mt-auto">
+                        Administrar gorras
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4 d-flex flex-column">
+                    <i class="bi bi-tags fs-1"></i>
+                    <h3 class="mt-3">Categorías</h3>
+                    <p class="text-muted">
+                        Administra las categorías de los productos.
+                    </p>
+                    <a th:href="@{/admin/categories}"
+                       class="btn btn-shop mt-auto">
+                        Administrar categorías
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4 d-flex flex-column">
+                    <i class="bi bi-bar-chart-line fs-1"></i>
+                    <h3 class="mt-3">Reportes</h3>
+                    <p class="text-muted">
+                        Consulta estadísticas de ventas, clientes,
+                        pedidos e inventario.
+                    </p>
+                    <a th:href="@{/admin/reports}"
+                       class="btn btn-shop mt-auto">
+                        Ver reportes
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <a th:href="@{/}" class="btn btn-outline-dark mt-4">
+        <i class="bi bi-arrow-left me-2"></i>
+        Regresar a la tienda
+    </a>
+
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<div th:replace="~{fragments/scripts :: scripts}"></div>
+
+</body>
+</html>

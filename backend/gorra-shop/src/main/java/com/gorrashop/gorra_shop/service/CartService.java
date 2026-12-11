@@ -1,6 +1,9 @@
 
 package com.gorrashop.gorra_shop.service;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.bson.types.ObjectId;
 import org.springframework.stereotype.Service;
 
@@ -24,7 +27,9 @@ public class CartService {
     private final CapService capService;
     private final CategoryService categoryService;
 
-    // CONSTRUCTOR
+    // ==========================================
+    // 1. CONSTRUCTOR
+    // ==========================================
 
     public CartService(
             CapService capService,
@@ -34,7 +39,9 @@ public class CartService {
         this.categoryService = categoryService;
     }
 
-    // OBTENER CARRITO DE LA SESION
+    // ==========================================
+    // 2. OBTENER CARRITO DE LA SESION
+    // ==========================================
 
     public ShoppingCart getCart(HttpSession session) {
 
@@ -54,7 +61,9 @@ public class CartService {
         return cart;
     }
 
-    // AGREGAR PRODUCTO
+    // ==========================================
+    // 3. AGREGAR PRODUCTO
+    // ==========================================
 
     public void addProduct(
             HttpSession session,
@@ -98,7 +107,9 @@ public class CartService {
         );
     }
 
-    // ACTUALIZAR CANTIDAD
+    // ==========================================
+    // 4. ACTUALIZAR CANTIDAD
+    // ==========================================
 
     public void updateQuantity(
             HttpSession session,
@@ -127,7 +138,75 @@ public class CartService {
         );
     }
 
-    // ELIMINAR PRODUCTO
+    // ==========================================
+    // 5. ACTUALIZAR PRECIOS Y EXISTENCIAS
+    // ==========================================
+
+    public boolean refreshCart(HttpSession session) {
+
+        synchronized (session) {
+
+            ShoppingCart cart = getCart(session);
+
+            if (cart.isEmpty()) {
+
+                return false;
+            }
+
+            List<CartItem> updatedItems =
+                    new ArrayList<>();
+
+            boolean pricesChanged = false;
+
+            // Consultar informacion actual de MongoDB
+
+            for (CartItem item : cart.getItems()) {
+
+                Cap cap = findAvailableCap(
+                        item.getCapId()
+                );
+
+                // Validar existencias actuales
+
+                validateStock(
+                        cap,
+                        item.getQuantity()
+                );
+
+                // Detectar cambios de precio
+
+                if (cap.getPrice().compareTo(
+                        item.getPrice()) != 0) {
+
+                    pricesChanged = true;
+                }
+
+                // Crear producto actualizado
+                // conservando la cantidad original
+
+                updatedItems.add(
+                        createCartItem(
+                                cap,
+                                item.getQuantity()
+                        )
+                );
+            }
+
+            // Actualizar carrito solamente cuando
+            // todos los productos sean validos
+
+            for (CartItem updatedItem : updatedItems) {
+
+                cart.addItem(updatedItem);
+            }
+
+            return pricesChanged;
+        }
+    }
+
+    // ==========================================
+    // 6. ELIMINAR PRODUCTO
+    // ==========================================
 
     public void removeProduct(
             HttpSession session,
@@ -138,21 +217,27 @@ public class CartService {
         );
     }
 
-    // VACIAR CARRITO
+    // ==========================================
+    // 7. VACIAR CARRITO
+    // ==========================================
 
     public void clearCart(HttpSession session) {
 
         getCart(session).clear();
     }
 
-    // CONTAR UNIDADES
+    // ==========================================
+    // 8. CONTAR UNIDADES
+    // ==========================================
 
     public int getTotalQuantity(HttpSession session) {
 
         return getCart(session).getTotalQuantity();
     }
 
-    // CONSULTAR PRODUCTO DISPONIBLE
+    // ==========================================
+    // 9. CONSULTAR PRODUCTO DISPONIBLE
+    // ==========================================
 
     private Cap findAvailableCap(String capId) {
 
@@ -189,7 +274,9 @@ public class CartService {
         return cap;
     }
 
-    // VALIDAR CANTIDAD
+    // ==========================================
+    // 10. VALIDAR CANTIDAD
+    // ==========================================
 
     private void validateQuantity(int quantity) {
 
@@ -201,7 +288,9 @@ public class CartService {
         }
     }
 
-    // VALIDAR EXISTENCIAS
+    // ==========================================
+    // 11. VALIDAR EXISTENCIAS
+    // ==========================================
 
     private void validateStock(Cap cap, int quantity) {
 
@@ -215,7 +304,9 @@ public class CartService {
         }
     }
 
-    // VALIDAR IDENTIFICADOR
+    // ==========================================
+    // 12. VALIDAR IDENTIFICADOR
+    // ==========================================
 
     private String normalizeId(String capId) {
 
@@ -229,7 +320,9 @@ public class CartService {
         return new ObjectId(capId).toHexString();
     }
 
-    // CONSTRUIR PRODUCTO DEL CARRITO
+    // ==========================================
+    // 13. CONSTRUIR PRODUCTO DEL CARRITO
+    // ==========================================
 
     private CartItem createCartItem(
             Cap cap,

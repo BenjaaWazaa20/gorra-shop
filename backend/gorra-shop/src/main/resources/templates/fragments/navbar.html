@@ -1,137 +1,180 @@
+
 <!doctype html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-  <body>
-    <header th:fragment="navbar">
-      <!-- Barra superior -->
-      <div class="shop-topbar text-center py-2">
+<body>
+
+<header th:fragment="navbar">
+
+    <div class="shop-topbar text-center py-2">
         GORRA SHOP — TU ESTILO. TUS REGLAS.
-      </div>
+    </div>
 
-      <!-- Menu principal -->
-      <nav class="navbar navbar-expand-lg navbar-dark shop-navbar">
+    <nav class="navbar navbar-expand-lg navbar-dark shop-navbar">
+
         <div class="container">
-          <!-- Logotipo -->
-          <a class="navbar-brand shop-brand" th:href="@{/}">
-            <i class="bi bi-bag-check-fill"></i>
-            GORRA<span>SHOP</span>
-          </a>
 
-          <!-- Boton para dispositivos moviles -->
-          <button
-            class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#mainNavbar"
-            aria-controls="mainNavbar"
-            aria-expanded="false"
-            aria-label="Abrir menu"
-          >
-            <span class="navbar-toggler-icon"></span>
-          </button>
-
-          <div class="collapse navbar-collapse" id="mainNavbar">
-            <!-- Enlaces principales -->
-            <ul class="navbar-nav mx-auto">
-              <li class="nav-item">
-                <a class="nav-link" th:href="@{/}"> Inicio </a>
-              </li>
-
-              <li class="nav-item">
-                <a class="nav-link" th:href="@{/catalog}"> Catálogo </a>
-              </li>
-            </ul>
-
-            <!-- Acciones del usuario -->
-            <ul class="navbar-nav align-items-lg-center">
-              <li class="nav-item">
-                
-<!-- USUARIO NO AUTENTICADO -->
-
-<li class="nav-item" th:unless="${loggedIn}">
-
-    <a class="nav-link" th:href="@{/login}">
-
-        <i class="bi bi-person me-1"></i>
-        Mi cuenta
-
-    </a>
-
-</li>
-
-<!-- USUARIO AUTENTICADO -->
-
-<li class="nav-item dropdown" th:if="${loggedIn}">
-
-    <a class="nav-link dropdown-toggle"
-       href="#"
-       role="button"
-       data-bs-toggle="dropdown"
-       aria-expanded="false">
-
-        <i class="bi bi-person-circle me-1"></i>
-
-        <span th:text="${currentUserName}">
-            Cliente
-        </span>
-
-    </a>
-
-    <ul class="dropdown-menu dropdown-menu-end shop-user-menu">
-
-        <li>
-
-            <a class="dropdown-item"
-               th:href="@{/account}">
-
-                <i class="bi bi-person me-2"></i>
-                Mi cuenta
-
+            <a class="navbar-brand shop-brand" th:href="@{/}">
+                <i class="bi bi-bag-check-fill"></i>
+                GORRA<span>SHOP</span>
             </a>
 
-        </li>
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#mainNavbar"
+                    aria-controls="mainNavbar"
+                    aria-expanded="false"
+                    aria-label="Abrir menu">
 
-        <li><hr class="dropdown-divider"></li>
+                <span class="navbar-toggler-icon"></span>
 
-        <li>
+            </button>
 
-            <form th:action="@{/logout}" method="post">
+            <div class="collapse navbar-collapse" id="mainNavbar">
 
-                <button type="submit"
-                        class="dropdown-item logout-button">
+                <ul class="navbar-nav mx-auto">
 
-                    <i class="bi bi-box-arrow-right me-2"></i>
-                    Cerrar sesión
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/}">
+                            Inicio
+                        </a>
+                    </li>
 
-                </button>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/catalog}">
+                            Catálogo
+                        </a>
+                    </li>
 
-            </form>
+                    <!-- ACCESO ADMINISTRATIVO -->
 
-        </li>
+                    <li class="nav-item" th:if="${isAdmin}">
 
-    </ul>
+                        <a class="nav-link" th:href="@{/admin}">
 
-</li>
+                            <i class="bi bi-speedometer2 me-1"></i>
+                            Administración
 
-              </li>
+                        </a>
 
-              <li class="nav-item">
-                <a th:href="@{/cart}" class="nav-link cart-nav-link">
-                  <i class="bi bi-cart3"></i>
+                    </li>
 
-                  <span>Carrito</span>
+                </ul>
 
-                  <span
-                    class="cart-count"
-                    th:text="${cartCount != null ? cartCount : 0}"
-                  >
-                    0
-                  </span>
-                </a>
-              </li>
-            </ul>
-          </div>
+                <ul class="navbar-nav align-items-lg-center">
+
+                    <!-- USUARIO NO AUTENTICADO -->
+
+                    <li class="nav-item" th:unless="${loggedIn}">
+
+                        <a class="nav-link" th:href="@{/login}">
+
+                            <i class="bi bi-person me-1"></i>
+                            Mi cuenta
+
+                        </a>
+
+                    </li>
+
+                    <!-- USUARIO AUTENTICADO -->
+
+                    <li class="nav-item dropdown"
+                        th:if="${loggedIn}">
+
+                        <a class="nav-link dropdown-toggle"
+                           href="#"
+                           role="button"
+                           data-bs-toggle="dropdown"
+                           aria-expanded="false">
+
+                            <i class="bi bi-person-circle me-1"></i>
+
+                            <span th:text="${currentUserName}">
+                                Cliente
+                            </span>
+
+                        </a>
+
+                        <ul class="dropdown-menu dropdown-menu-end shop-user-menu">
+
+                            <li>
+
+                                <a class="dropdown-item"
+                                   th:href="@{/account}">
+
+                                    <i class="bi bi-person me-2"></i>
+                                    Mi cuenta
+
+                                </a>
+
+                            </li>
+
+                            <li th:if="${isAdmin}">
+
+                                <a class="dropdown-item"
+                                   th:href="@{/admin}">
+
+                                    <i class="bi bi-speedometer2 me-2"></i>
+                                    Panel administrativo
+
+                                </a>
+
+                            </li>
+
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+
+                            <li>
+
+                                <form th:action="@{/logout}"
+                                      method="post">
+
+                                    <button type="submit"
+                                            class="dropdown-item logout-button">
+
+                                        <i class="bi bi-box-arrow-right me-2"></i>
+                                        Cerrar sesión
+
+                                    </button>
+
+                                </form>
+
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+                    <!-- CARRITO -->
+
+                    <li class="nav-item">
+
+                        <a th:href="@{/cart}"
+                           class="nav-link cart-nav-link">
+
+                            <i class="bi bi-cart3"></i>
+
+                            <span>Carrito</span>
+
+                            <span class="cart-count"
+                                  th:text="${cartCount != null ? cartCount : 0}">
+                                0
+                            </span>
+
+                        </a>
+
+                    </li>
+
+                </ul>
+
+            </div>
+
         </div>
-      </nav>
-    </header>
-  </body>
+
+    </nav>
+
+</header>
+
+</body>
 </html>

@@ -27,16 +27,46 @@ public interface CapRepository
 
     List<Cap> findByBrandIgnoreCase(String brand);
 
+    // CONSULTA PERSONALIZADA 1
+    // Filtrar productos por rango de precios
+
     @Query("{ 'price': { '$gte': ?0, '$lte': ?1 } }")
     List<Cap> findByPriceGreaterThanEqualAndPriceLessThanEqual(
             BigDecimal minPrice,
             BigDecimal maxPrice);
+
+    // CONSULTA PERSONALIZADA 2
+    // Filtrar productos por categoria y precios
 
     @Query("{ 'categoryId': ?0, 'price': { '$gte': ?1, '$lte': ?2 } }")
     List<Cap> findByCategoryIdAndPriceGreaterThanEqualAndPriceLessThanEqual(
             ObjectId categoryId,
             BigDecimal minPrice,
             BigDecimal maxPrice);
+
+    // CONSULTA PERSONALIZADA 3
+    // Buscar productos por nombre o marca
+
+    @Query("""
+        {
+            'active': true,
+            '$or': [
+                {
+                    'name': {
+                        '$regex': ?0,
+                        '$options': 'i'
+                    }
+                },
+                {
+                    'brand': {
+                        '$regex': ?0,
+                        '$options': 'i'
+                    }
+                }
+            ]
+        }
+        """)
+    List<Cap> searchByNameOrBrand(String search);
 
     List<Cap> findByStockLessThanEqual(Integer stock);
 
@@ -45,5 +75,4 @@ public interface CapRepository
     List<Cap> findByActiveTrueOrderByPriceDesc();
 
     boolean existsByCategoryId(ObjectId categoryId);
-
 }

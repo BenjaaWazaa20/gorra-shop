@@ -1,0 +1,397 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('Finalizar compra')}">
+</head>
+
+<body>
+
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<section class="catalog-header">
+    <div class="container">
+
+        <span class="hero-label">GORRA SHOP</span>
+
+        <h1>FINALIZAR COMPRA</h1>
+
+        <p>Revisa tu información y confirma tu pedido.</p>
+
+        <div class="checkout-breadcrumb">
+            <a th:href="@{/}">Inicio</a>
+            <span>/</span>
+            <a th:href="@{/cart}">Carrito</a>
+            <span>/</span>
+            <span>Finalizar compra</span>
+        </div>
+
+    </div>
+</section>
+
+<section class="checkout-section">
+
+    <div class="container">
+
+        <!-- Pasos de la compra -->
+
+        <div class="checkout-steps">
+
+            <div class="checkout-step completed">
+                <span class="checkout-step-number">
+                    <i class="bi bi-check-lg"></i>
+                </span>
+                <span>Carrito</span>
+            </div>
+
+            <div class="checkout-step-line"></div>
+
+            <div class="checkout-step active">
+                <span class="checkout-step-number">2</span>
+                <span>Confirmar compra</span>
+            </div>
+
+            <div class="checkout-step-line"></div>
+
+            <div class="checkout-step">
+                <span class="checkout-step-number">3</span>
+                <span>Pedido realizado</span>
+            </div>
+
+        </div>
+
+        <!-- Aviso de cambios de precio -->
+
+        <div th:if="${warningMessage != null}"
+             class="alert alert-warning d-flex align-items-center gap-3 mb-4"
+             role="alert">
+
+            <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+
+            <div>
+
+                <strong>Actualización de precios</strong>
+
+                <div th:text="${warningMessage}">
+                    Los precios de algunos productos han cambiado.
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Mensajes de error -->
+
+        <div th:if="${errorMessage != null}"
+             class="alert alert-danger d-flex align-items-center gap-3 mb-4"
+             role="alert">
+
+            <i class="bi bi-exclamation-circle-fill fs-4"></i>
+
+            <div th:text="${errorMessage}">
+                No se pudo procesar tu pedido.
+            </div>
+
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Datos del cliente -->
+
+            <div class="col-lg-7">
+
+                <div class="checkout-card mb-4">
+
+                    <h2 class="checkout-card-title">
+                        <i class="bi bi-person-circle"></i>
+                        Datos del cliente
+                    </h2>
+
+                    <div class="row g-4">
+
+                        <div class="col-md-6">
+                            <div class="checkout-field">
+                                <span>Nombre completo</span>
+                                <strong th:text="${customerName}">
+                                    Cliente
+                                </strong>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="checkout-field">
+                                <span>Correo electrónico</span>
+                                <strong th:text="${customerEmail}">
+                                    Correo
+                                </strong>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="checkout-field">
+                                <span>Teléfono</span>
+                                <strong th:text="${customerPhone}">
+                                    Teléfono
+                                </strong>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="checkout-field">
+                                <span>Dirección de envío</span>
+                                <strong th:text="${customerAddress}">
+                                    Dirección
+                                </strong>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Productos -->
+
+                <div class="checkout-card">
+
+                    <h2 class="checkout-card-title">
+                        <i class="bi bi-bag"></i>
+                        Productos de tu pedido
+                    </h2>
+
+                    <div class="checkout-product"
+                         th:each="item : ${items}">
+
+                        <img th:src="${item.image}"
+                             th:alt="${item.name}"
+                             class="checkout-product-image">
+
+                        <div class="checkout-product-info">
+
+                            <span class="checkout-product-brand"
+                                  th:text="${item.brand}">
+                                Marca
+                            </span>
+
+                            <h3 th:text="${item.name}">
+                                Nombre del producto
+                            </h3>
+
+                            <span class="checkout-product-quantity"
+                                  th:text="${'Cantidad: ' + item.quantity}">
+                                Cantidad: 1
+                            </span>
+
+                            <!-- Precio unitario actualizado -->
+
+                            <small class="text-muted d-block mt-1"
+                                   th:text="${'Precio unitario: $' + #numbers.formatDecimal(item.price, 1, 'COMMA', 2, 'POINT')}">
+                                Precio unitario: $599.00
+                            </small>
+
+                        </div>
+
+                        <strong class="checkout-product-price"
+                                th:text="${'$' + #numbers.formatDecimal(item.subtotal, 1, 'COMMA', 2, 'POINT')}">
+                            $599.00
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Resumen de compra -->
+
+            <div class="col-lg-5">
+
+                <div class="checkout-card checkout-summary">
+
+                    <h2 class="checkout-card-title">
+                        <i class="bi bi-receipt"></i>
+                        Resumen de compra
+                    </h2>
+
+                    <div class="checkout-summary-row">
+                        <span>Productos diferentes</span>
+                        <strong th:text="${totalProducts}">0</strong>
+                    </div>
+
+                    <div class="checkout-summary-row">
+                        <span>Total de artículos</span>
+                        <strong th:text="${totalQuantity}">0</strong>
+                    </div>
+
+                    <div class="checkout-summary-row">
+                        <span>Subtotal</span>
+                        <strong th:text="${'$' + #numbers.formatDecimal(total, 1, 'COMMA', 2, 'POINT')}">
+                            $0.00
+                        </strong>
+                    </div>
+
+                    <div class="checkout-summary-row">
+                        <span>Envío</span>
+                        <strong class="text-success">Gratis</strong>
+                    </div>
+
+                    <div class="checkout-total">
+
+                        <span>Total estimado</span>
+
+                        <strong th:text="${'$' + #numbers.formatDecimal(total, 1, 'COMMA', 2, 'POINT')}">
+                            $0.00
+                        </strong>
+
+                        <small>MXN</small>
+
+                    </div>
+
+                    <!-- Información de pago -->
+
+                    <div class="checkout-payment">
+
+                        <i class="bi bi-info-circle"></i>
+
+                        <div>
+
+                            <strong>Información del pedido</strong>
+
+                            <p>
+                                Tu pedido será registrado con pago
+                                pendiente. No se realizará ningún
+                                cargo bancario.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Información de validación -->
+
+                    <div class="alert alert-light border small mb-3">
+
+                        <i class="bi bi-shield-check me-1"></i>
+
+                        Los precios y las existencias se verificarán
+                        nuevamente antes de registrar tu pedido.
+
+                    </div>
+
+                    <!-- Formulario de confirmación -->
+
+                    <form th:action="@{/checkout/confirm}"
+                          method="post"
+                          id="checkoutConfirmForm">
+
+                        <!-- Token de confirmación de un solo uso -->
+
+                        <input type="hidden"
+                               name="checkoutToken"
+                               th:value="${checkoutToken}">
+
+                        <button type="submit"
+                                class="checkout-confirm-button"
+                                id="checkoutConfirmButton">
+
+                            <i class="bi bi-check-circle me-2"></i>
+                            Confirmar pedido
+
+                        </button>
+
+                    </form>
+
+                    <a th:href="@{/cart}"
+                       class="checkout-back-button">
+
+                        <i class="bi bi-arrow-left me-2"></i>
+                        Volver al carrito
+
+                    </a>
+
+                    <div class="checkout-security">
+
+                        <i class="bi bi-shield-lock"></i>
+
+                        <span>
+                            Confirmación protegida.
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<div th:replace="~{fragments/scripts :: scripts}"></div>
+
+<!-- Protección visual contra confirmaciones repetidas -->
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const form = document.getElementById(
+            "checkoutConfirmForm"
+        );
+
+        const button = document.getElementById(
+            "checkoutConfirmButton"
+        );
+
+        if (!form || !button) {
+            return;
+        }
+
+        const originalContent = button.innerHTML;
+
+        let submitting = false;
+
+        form.addEventListener("submit", function (event) {
+
+            if (submitting) {
+
+                event.preventDefault();
+
+                return;
+            }
+
+            submitting = true;
+
+            button.disabled = true;
+
+            button.setAttribute("aria-busy", "true");
+
+            button.innerHTML = `
+                <span class="spinner-border spinner-border-sm me-2"
+                      aria-hidden="true"></span>
+                Procesando pedido...
+            `;
+        });
+
+        // Restaurar botón si el navegador recupera
+        // la página desde su historial.
+
+        window.addEventListener("pageshow", function () {
+
+            submitting = false;
+
+            button.disabled = false;
+
+            button.removeAttribute("aria-busy");
+
+            button.innerHTML = originalContent;
+        });
+    });
+
+</script>
+
+</body>
+</html>

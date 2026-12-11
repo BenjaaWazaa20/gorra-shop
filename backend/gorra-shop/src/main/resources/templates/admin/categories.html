@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('Administrar categorías')}">
+</head>
+
+<body class="bg-light">
+
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<section class="catalog-header">
+    <div class="container">
+        <span class="hero-label">ADMINISTRACIÓN</span>
+        <h1>GESTIÓN DE CATEGORÍAS</h1>
+        <p>Organiza los productos de tu tienda.</p>
+    </div>
+</section>
+
+<main class="container py-5">
+
+    <a th:href="@{/admin}"
+       class="btn btn-outline-dark mb-4">
+        <i class="bi bi-arrow-left me-2"></i>
+        Volver al panel
+    </a>
+
+    <div th:if="${successMessage != null}"
+         class="alert alert-success"
+         th:text="${successMessage}">
+    </div>
+
+    <div th:if="${errorMessage != null}"
+         class="alert alert-danger"
+         th:text="${errorMessage}">
+    </div>
+
+    <div class="card border-0 shadow-sm mb-5">
+
+        <div class="card-body p-4">
+
+            <h3 class="fw-bold mb-4"
+                th:text="${editId == '' ? 'Registrar categoría' : 'Editar categoría'}">
+                Registrar categoría
+            </h3>
+
+            <form th:action="@{/admin/categories/save}"
+                  th:object="${categoryDto}"
+                  method="post">
+
+                <input type="hidden"
+                       name="id"
+                       th:value="${editId}">
+
+                <div th:if="${#fields.hasAnyErrors()}"
+                     class="alert alert-danger">
+
+                    <div th:each="error : ${#fields.allErrors()}"
+                         th:text="${error}">
+                    </div>
+
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-md-8">
+
+                        <label class="form-label">
+                            Nombre de la categoría
+                        </label>
+
+                        <input type="text"
+                               class="form-control"
+                               th:field="*{name}"
+                               maxlength="100"
+                               required>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label class="form-label">Estado</label>
+
+                        <select class="form-select"
+                                th:field="*{active}">
+
+                            <option value="true">Activa</option>
+                            <option value="false">Inactiva</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-12">
+
+                        <label class="form-label">Descripción</label>
+
+                        <textarea class="form-control"
+                                  th:field="*{description}"
+                                  maxlength="500"
+                                  rows="3"></textarea>
+
+                    </div>
+
+                    <div class="col-12 mt-4">
+
+                        <button type="submit"
+                                class="btn btn-shop">
+
+                            <i class="bi bi-floppy me-2"></i>
+                            Guardar categoría
+
+                        </button>
+
+                        <a th:href="@{/admin/categories}"
+                           class="btn btn-outline-secondary">
+                            Cancelar
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body p-4">
+
+            <h3 class="fw-bold mb-4">
+                Categorías registradas
+            </h3>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-dark">
+
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Descripción</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="category : ${categories}">
+
+                        <td th:text="${category.name}"></td>
+
+                        <td th:text="${category.description}"></td>
+
+                        <td>
+
+                            <span class="badge"
+                                  th:classappend="${category.active ? 'bg-success' : 'bg-secondary'}"
+                                  th:text="${category.active ? 'Activa' : 'Inactiva'}">
+                            </span>
+
+                        </td>
+
+                        <td class="text-nowrap">
+
+                            <a th:href="@{/admin/categories/edit/{id}(id=${category.id.toHexString()})}"
+                               class="btn btn-sm btn-outline-dark"
+                               title="Editar">
+
+                                <i class="bi bi-pencil"></i>
+
+                            </a>
+
+                            <form th:action="@{/admin/categories/delete/{id}(id=${category.id.toHexString()})}"
+                                  method="post"
+                                  class="d-inline"
+                                  onsubmit="return confirm('¿Deseas eliminar esta categoría?');">
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger"
+                                        title="Eliminar">
+
+                                    <i class="bi bi-trash"></i>
+
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<div th:replace="~{fragments/scripts :: scripts}"></div>
+
+</body>
+</html>

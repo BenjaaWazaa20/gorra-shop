@@ -22,42 +22,66 @@ import jakarta.servlet.http.HttpSession;
 @RequestMapping("/cart")
 public class CartController {
 
+    private static final String CHECKOUT_TOKEN =
+            "checkoutToken";
+
+    private static final String CHECKOUT_SNAPSHOT =
+            "checkoutSnapshot";
+
     private final CartService cartService;
 
-    // CONSTRUCTOR
+    // ==========================================
+    // 1. CONSTRUCTOR
+    // ==========================================
 
     public CartController(CartService cartService) {
 
         this.cartService = cartService;
     }
 
-    // MOSTRAR CARRITO
+    // ==========================================
+    // 2. MOSTRAR CARRITO
+    // ==========================================
 
     @GetMapping
     public String showCart(
             HttpSession session,
             Model model) {
 
-        ShoppingCart cart = cartService.getCart(session);
+        synchronized (session) {
 
-        model.addAttribute("cart", cart);
-        model.addAttribute("items", cart.getItems());
-        model.addAttribute("total", cart.getTotal());
+            ShoppingCart cart =
+                    cartService.getCart(session);
 
-        model.addAttribute(
-                "totalProducts",
-                cart.getTotalProducts()
-        );
+            model.addAttribute("cart", cart);
 
-        model.addAttribute(
-                "totalQuantity",
-                cart.getTotalQuantity()
-        );
+            model.addAttribute(
+                    "items",
+                    cart.getItems()
+            );
 
-        return "cart";
+            model.addAttribute(
+                    "total",
+                    cart.getTotal()
+            );
+
+            model.addAttribute(
+                    "totalProducts",
+                    cart.getTotalProducts()
+            );
+
+            model.addAttribute(
+                    "totalQuantity",
+                    cart.getTotalQuantity()
+            );
+
+            return "cart";
+        }
     }
 
-    // AGREGAR PRODUCTO
+    // ==========================================
+    // 3. AGREGAR PRODUCTO
+    // ==========================================
 
     @PostMapping("/add")
     public String addProduct(
@@ -66,33 +90,40 @@ public class CartController {
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
-        try {
+        synchronized (session) {
 
-            cartService.addProduct(
-                    session,
-                    capId,
-                    quantity
-            );
+            try {
 
-            redirectAttributes.addFlashAttribute(
-                    "successMessage",
-                    "Producto agregado correctamente al carrito."
-            );
+                cartService.addProduct(
+                        session,
+                        capId,
+                        quantity
+                );
 
-        } catch (BadRequestException |
-                 ConflictException |
-                 ResourceNotFoundException ex) {
+                invalidateCheckout(session);
 
-            redirectAttributes.addFlashAttribute(
-                    "errorMessage",
-                    ex.getMessage()
-            );
+                redirectAttributes.addFlashAttribute(
+                        "successMessage",
+                        "Producto agregado correctamente al carrito."
+                );
+
+            } catch (BadRequestException |
+                     ConflictException |
+                     ResourceNotFoundException ex) {
+
+                redirectAttributes.addFlashAttribute(
+                        "errorMessage",
+                        ex.getMessage()
+                );
+            }
+
+            return "redirect:/cart";
         }
-
-        return "redirect:/cart";
     }
 
-    // ACTUALIZAR CANTIDAD
+    // ==========================================
+    // 4. ACTUALIZAR CANTIDAD
+    // ==========================================
 
     @PostMapping("/update")
     public String updateQuantity(
@@ -101,33 +132,40 @@ public class CartController {
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
-        try {
+        synchronized (session) {
 
-            cartService.updateQuantity(
-                    session,
-                    capId,
-                    quantity
-            );
+            try {
 
-            redirectAttributes.addFlashAttribute(
-                    "successMessage",
-                    "Cantidad actualizada correctamente."
-            );
+                cartService.updateQuantity(
+                        session,
+                        capId,
+                        quantity
+                );
 
-        } catch (BadRequestException |
-                 ConflictException |
-                 ResourceNotFoundException ex) {
+                invalidateCheckout(session);
 
-            redirectAttributes.addFlashAttribute(
-                    "errorMessage",
-                    ex.getMessage()
-            );
+                redirectAttributes.addFlashAttribute(
+                        "successMessage",
+                        "Cantidad actualizada correctamente."
+                );
+
+            } catch (BadRequestException |
+                     ConflictException |
+                     ResourceNotFoundException ex) {
+
+                redirectAttributes.addFlashAttribute(
+                        "errorMessage",
+                        ex.getMessage()
+                );
+            }
+
+            return "redirect:/cart";
         }
-
-        return "redirect:/cart";
     }
 
-    // ELIMINAR PRODUCTO
+    // ==========================================
+    // 5. ELIMINAR PRODUCTO
+    // ==========================================
 
     @PostMapping("/remove")
     public String removeProduct(
@@ -135,43 +173,67 @@ public class CartController {
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
-        try {
+        synchronized (session) {
 
-            cartService.removeProduct(
-                    session,
-                    capId
-            );
+            try {
 
-            redirectAttributes.addFlashAttribute(
-                    "successMessage",
-                    "Producto eliminado del carrito."
-            );
+                cartService.removeProduct(
+                        session,
+                        capId
+                );
 
-        } catch (BadRequestException ex) {
+                invalidateCheckout(session);
 
-            redirectAttributes.addFlashAttribute(
-                    "errorMessage",
-                    ex.getMessage()
-            );
+                redirectAttributes.addFlashAttribute(
+                        "successMessage",
+                        "Producto eliminado del carrito."
+                );
+
+            } catch (BadRequestException ex) {
+
+                redirectAttributes.addFlashAttribute(
+                        "errorMessage",
+                        ex.getMessage()
+                );
+            }
+
+            return "redirect:/cart";
         }
-
-        return "redirect:/cart";
     }
 
-    // VACIAR CARRITO
+    // ==========================================
+    // 6. VACIAR CARRITO
+    // ==========================================
 
     @PostMapping("/clear")
     public String clearCart(
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
-        cartService.clearCart(session);
+        synchronized (session) {
 
-        redirectAttributes.addFlashAttribute(
-                "successMessage",
-                "El carrito se ha vaciado correctamente."
-        );
+            cartService.clearCart(session);
 
-        return "redirect:/cart";
+            invalidateCheckout(session);
+
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "El carrito se ha vaciado correctamente."
+            );
+
+            return "redirect:/cart";
+        }
+    }
+
+    // ==========================================
+    // 7. INVALIDAR CONFIRMACION DEL CHECKOUT
+    // ==========================================
+
+    private void invalidateCheckout(
+            HttpSession session) {
+
+        session.removeAttribute(CHECKOUT_TOKEN);
+
+        session.removeAttribute(CHECKOUT_SNAPSHOT);
     }
 }

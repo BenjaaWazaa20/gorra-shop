@@ -4,19 +4,21 @@ package com.gorrashop.gorra_shop.controller;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.bson.types.ObjectId;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.server.ResponseStatusException;
-import com.gorrashop.gorra_shop.exception.ResourceNotFoundException;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
 
+import com.gorrashop.gorra_shop.exception.ResourceNotFoundException;
 import com.gorrashop.gorra_shop.model.Cap;
 import com.gorrashop.gorra_shop.model.Category;
 import com.gorrashop.gorra_shop.service.CapService;
@@ -56,62 +58,101 @@ public class CatalogController {
 
             Model model) {
 
-        // BUSQUEDA POR NOMBRE
+        List<Category> categories =
+                categoryService.findActive();
 
-        List<Cap> caps;
+        boolean hasSearch =
+                search != null && !search.isBlank();
 
-        if (search != null && !search.isBlank()) {
+        boolean hasCategory =
+                categoryId != null && !categoryId.isBlank();
 
-            caps = capService.searchByName(search.trim());
-
-        } else {
-
-            caps = capService.findActive();
-        }
-
-        // FILTRO POR CATEGORIA
-
-        if (categoryId != null && !categoryId.isBlank()) {
-
-            caps = caps.stream()
-                    .filter(cap -> cap.getCategoryId()
-                            .toHexString()
-                            .equalsIgnoreCase(categoryId))
-                    .toList();
-        }
-
-        // VALIDACION DE PRECIOS
+        boolean hasPrice =
+                minPrice != null || maxPrice != null;
 
         String filterError = null;
+
+        // VALIDAR PRECIOS
 
         if ((minPrice != null && minPrice.signum() < 0)
                 || (maxPrice != null && maxPrice.signum() < 0)) {
 
-            filterError = "Los precios no pueden ser negativos.";
+            filterError =
+                    "Los precios no pueden ser negativos.";
 
         } else if (minPrice != null && maxPrice != null
                 && minPrice.compareTo(maxPrice) > 0) {
 
-            filterError = "El precio minimo no puede superar al maximo.";
+            filterError =
+                    "El precio minimo no puede superar al maximo.";
         }
 
-        // FILTROS POR PRECIO
+        // VALIDAR CATEGORIA
 
-        if (filterError == null) {
+        if (hasCategory && categories.stream()
+                .noneMatch(category ->
+                    category.getId().toHexString()
+                        .equalsIgnoreCase(categoryId))) {
 
-            if (minPrice != null) {
+            filterError = "La categoria no esta disponible.";
+        }
 
-                caps = caps.stream()
-                        .filter(cap -> cap.getPrice()
-                                .compareTo(minPrice) >= 0)
-                        .toList();
+        List<Cap> caps;
+
+        if (filterError != null) {
+
+            caps = List.of();
+
+        } else {
+
+            // LIMITES PREDETERMINADOS
+
+            BigDecimal minimum = minPrice == null
+                    ? BigDecimal.ZERO
+                    : minPrice;
+
+            BigDecimal maximum = maxPrice == null
+                    ? new BigDecimal("99999999.99")
+                    : maxPrice;
+
+            // CONSULTAS PERSONALIZADAS DE MONGODB
+
+            if (hasCategory && hasPrice) {
+
+                caps = capService.findByCategoryAndPriceRange(
+                        categoryId, minimum, maximum);
+
+            } else if (hasPrice) {
+
+                caps = capService.findByPriceRange(
+                        minimum, maximum);
+
+            } else if (hasCategory) {
+
+                caps = capService.findByCategory(categoryId);
+
+            } else if (hasSearch) {
+
+                caps = capService.searchByNameOrBrand(search);
+
+            } else {
+
+                caps = capService.findActive();
             }
 
-            if (maxPrice != null) {
+            // COMBINAR BUSQUEDA CON OTROS FILTROS
+
+            if (hasSearch && (hasCategory || hasPrice)) {
+
+                Set<ObjectId> matchingIds =
+                        capService.searchByNameOrBrand(search)
+                            .stream()
+                            .map(Cap::getId)
+                            .collect(Collectors.toSet());
 
                 caps = caps.stream()
-                        .filter(cap -> cap.getPrice()
-                                .compareTo(maxPrice) <= 0)
+                        .filter(cap ->
+                            matchingIds.contains(cap.getId()))
                         .toList();
             }
         }
@@ -129,15 +170,8 @@ public class CatalogController {
                             .reversed())
                     .toList();
 
-            default -> {
-                sort = "default";
-            }
+            default -> sort = "default";
         }
-
-        // CATEGORIAS DISPONIBLES
-
-        List<Category> categories =
-                categoryService.findActive();
 
         // DATOS PARA THYMELEAF
 
@@ -164,63 +198,53 @@ public class CatalogController {
     }
 
     @GetMapping("/{id}")
-public String productDetail(
-        @PathVariable("id") String id,
-        Model model) {
+    public String productDetail(
+            @PathVariable("id") String id,
+            Model model) {
 
-    // VALIDAR IDENTIFICADOR
+        if (!ObjectId.isValid(id)) {
 
-    if (!ObjectId.isValid(id)) {
-        throw new ResponseStatusException(
-                HttpStatus.NOT_FOUND,
-                "Producto no encontrado"
-        );
-    }
-
-    try {
-
-        // CONSULTAR PRODUCTO
-
-        Cap cap = capService.findById(id);
-
-        // VALIDAR PRODUCTO ACTIVO
-
-        if (!Boolean.TRUE.equals(cap.getActive())) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
-                    "Producto no disponible"
+                    "Producto no encontrado"
             );
         }
 
-        // CONSULTAR CATEGORIA
+        try {
 
-        Category category = categoryService.findById(
-                cap.getCategoryId().toHexString()
-        );
+            Cap cap = capService.findById(id);
 
-        // VALIDAR CATEGORIA ACTIVA
+            if (!Boolean.TRUE.equals(cap.getActive())) {
 
-        if (!Boolean.TRUE.equals(category.getActive())) {
+                throw new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Producto no disponible"
+                );
+            }
+
+            Category category = categoryService.findById(
+                    cap.getCategoryId().toHexString()
+            );
+
+            if (!Boolean.TRUE.equals(category.getActive())) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Producto no disponible"
+                );
+            }
+
+            model.addAttribute("cap", cap);
+            model.addAttribute("category", category);
+
+            return "product-detail";
+
+        } catch (ResourceNotFoundException ex) {
+
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
-                    "Producto no disponible"
+                    "Producto no encontrado"
             );
         }
-
-        // ENVIAR DATOS A THYMELEAF
-
-        model.addAttribute("cap", cap);
-        model.addAttribute("category", category);
-
-        return "product-detail";
-
-    } catch (ResourceNotFoundException ex) {
-
-        throw new ResponseStatusException(
-                HttpStatus.NOT_FOUND,
-                "Producto no encontrado"
-        );
     }
-}
-
 }

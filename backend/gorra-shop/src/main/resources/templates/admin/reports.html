@@ -1,0 +1,493 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('Reportes estadísticos')}">
+</head>
+
+<body class="bg-light">
+
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<section class="catalog-header">
+    <div class="container">
+        <span class="hero-label">GORRA SHOP | ADMINISTRACIÓN</span>
+        <h1>REPORTES ESTADÍSTICOS</h1>
+        <p>Información de ventas e inventario en tiempo real.</p>
+    </div>
+</section>
+
+<main class="container py-5">
+
+    <a th:href="@{/admin}"
+       class="btn btn-outline-dark mb-4">
+        <i class="bi bi-arrow-left me-2"></i>
+        Volver al panel
+    </a>
+
+    <div class="alert alert-light border mb-4">
+        <i class="bi bi-database me-2 text-warning"></i>
+        Reportes generados mediante Aggregation Pipeline
+        de MongoDB.
+    </div>
+
+    <!-- RESUMEN DE VENTAS -->
+
+    <h2 class="fw-bold mb-3">Resumen de ventas</h2>
+
+    <p class="text-muted">
+        Incluye pedidos pagados, enviados y entregados.
+        Importes expresados en MXN.
+    </p>
+
+    <div class="row g-3 mb-5">
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <i class="bi bi-currency-dollar fs-2 text-success"></i>
+                    <p class="text-muted mt-3 mb-1">
+                        Ventas totales
+                    </p>
+                    <h3 th:text="${'$' + #numbers.formatDecimal(sales.totalVentas, 1, 'COMMA', 2, 'POINT')}">
+                        $0.00
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <i class="bi bi-bag-check fs-2 text-warning"></i>
+                    <p class="text-muted mt-3 mb-1">
+                        Pedidos contabilizados
+                    </p>
+                    <h3 th:text="${sales.totalPedidos}">0</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <i class="bi bi-receipt fs-2 text-primary"></i>
+                    <p class="text-muted mt-3 mb-1">
+                        Ticket promedio
+                    </p>
+                    <h3 th:text="${'$' + #numbers.formatDecimal(sales.ticketPromedio, 1, 'COMMA', 2, 'POINT')}">
+                        $0.00
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-1">Venta mínima</p>
+                    <h4 th:text="${'$' + #numbers.formatDecimal(sales.ventaMinima, 1, 'COMMA', 2, 'POINT')}">
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-1">Venta máxima</p>
+                    <h4 th:text="${'$' + #numbers.formatDecimal(sales.ventaMaxima, 1, 'COMMA', 2, 'POINT')}">
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RESUMEN DE INVENTARIO -->
+
+    <h2 class="fw-bold mb-4">Resumen de inventario</h2>
+
+    <div class="row g-3 mb-5">
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted">Productos registrados</p>
+                    <h3 th:text="${inventory.totalProductos}"></h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted">Unidades disponibles</p>
+                    <h3 th:text="${inventory.totalUnidades}"></h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted">Valor del inventario a precio de venta</p>
+                    <h3 th:text="${'$' + #numbers.formatDecimal(inventory.valorInventario, 1, 'COMMA', 2, 'POINT')}">
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted">Activos</p>
+                    <h3 class="text-success"
+                        th:text="${inventory.productosActivos}">
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted">Inactivos</p>
+                    <h3 th:text="${inventory.productosInactivos}"></h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted">Stock bajo</p>
+                    <h3 class="text-warning"
+                        th:text="${inventory.productosStockBajo}">
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted">Agotados</p>
+                    <h3 class="text-danger"
+                        th:text="${inventory.productosAgotados}">
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- PRODUCTOS MAS VENDIDOS -->
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <h3 class="fw-bold mb-4">
+                <i class="bi bi-trophy me-2 text-warning"></i>
+                Productos más vendidos
+            </h3>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-dark">
+                    <tr>
+                        <th>Posición</th>
+                        <th>Producto</th>
+                        <th>Unidades vendidas</th>
+                        <th>Ingresos</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="product, stat : ${topProducts}">
+                        <td th:text="${stat.count}"></td>
+                        <td th:text="${product.nombre}"></td>
+                        <td th:text="${product.unidadesVendidas}"></td>
+                        <td th:text="${'$' + #numbers.formatDecimal(product.ingresosGenerados, 1, 'COMMA', 2, 'POINT')}">
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(topProducts)}">
+                        <td colspan="4" class="text-center text-muted">
+                            No hay ventas registradas.
+                        </td>
+                    </tr>
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- VENTAS POR CATEGORIA -->
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <h3 class="fw-bold mb-4">
+                <i class="bi bi-tags me-2 text-warning"></i>
+                Ventas por categoría
+            </h3>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-dark">
+                    <tr>
+                        <th>Categoría</th>
+                        <th>Unidades vendidas</th>
+                        <th>Ingresos</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="category : ${categorySales}">
+                        <td th:text="${category.nombre}"></td>
+                        <td th:text="${category.unidadesVendidas}"></td>
+                        <td th:text="${'$' + #numbers.formatDecimal(category.ingresosGenerados, 1, 'COMMA', 2, 'POINT')}">
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(categorySales)}">
+                        <td colspan="3" class="text-center text-muted">
+                            No hay datos disponibles.
+                        </td>
+                    </tr>
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- VENTAS MENSUALES -->
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <h3 class="fw-bold mb-4">
+                <i class="bi bi-calendar3 me-2 text-warning"></i>
+                Ventas mensuales
+            </h3>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-dark">
+                    <tr>
+                        <th>Mes (UTC)</th>
+                        <th>Pedidos</th>
+                        <th>Ventas totales</th>
+                        <th>Ticket promedio</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="month : ${monthlySales}">
+                        <td th:text="${month.mes}"></td>
+                        <td th:text="${month.totalPedidos}"></td>
+                        <td th:text="${'$' + #numbers.formatDecimal(month.totalVentas, 1, 'COMMA', 2, 'POINT')}">
+                        </td>
+                        <td th:text="${'$' + #numbers.formatDecimal(month.ticketPromedio, 1, 'COMMA', 2, 'POINT')}">
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(monthlySales)}">
+                        <td colspan="4" class="text-center text-muted">
+                            No hay ventas mensuales.
+                        </td>
+                    </tr>
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MEJORES CLIENTES -->
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <h3 class="fw-bold mb-4">
+                <i class="bi bi-people me-2 text-warning"></i>
+                Mejores clientes
+            </h3>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-dark">
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Compras</th>
+                        <th>Total gastado</th>
+                        <th>Ticket promedio</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="customer : ${topCustomers}">
+                        <td th:text="${customer.nombre}"></td>
+                        <td th:text="${customer.totalCompras}"></td>
+                        <td th:text="${'$' + #numbers.formatDecimal(customer.totalGastado, 1, 'COMMA', 2, 'POINT')}">
+                        </td>
+                        <td th:text="${'$' + #numbers.formatDecimal(customer.ticketPromedio, 1, 'COMMA', 2, 'POINT')}">
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(topCustomers)}">
+                        <td colspan="4" class="text-center text-muted">
+                            No hay datos disponibles.
+                        </td>
+                    </tr>
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- STOCK BAJO -->
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <h3 class="fw-bold mb-3">
+                <i class="bi bi-exclamation-triangle me-2 text-danger"></i>
+                Productos con stock bajo
+            </h3>
+
+            <p class="text-muted">
+                Productos con cinco unidades o menos.
+            </p>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-dark">
+                    <tr>
+                        <th>Producto</th>
+                        <th>Marca</th>
+                        <th>Categoría</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Estado</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="product : ${lowStock}">
+                        <td th:text="${product.nombre}"></td>
+                        <td th:text="${product.marca}"></td>
+                        <td th:text="${product.categoria}"></td>
+                        <td th:text="${'$' + #numbers.formatDecimal(product.precio, 1, 'COMMA', 2, 'POINT')}">
+                        </td>
+                        <td th:text="${product.stock}"></td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${product.stock == 0 ? 'bg-danger' : 'bg-warning text-dark'}"
+                                  th:text="${product.estadoInventario}">
+                            </span>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(lowStock)}">
+                        <td colspan="6" class="text-center text-success">
+                            No hay productos con stock bajo.
+                        </td>
+                    </tr>
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ESTADOS DE PEDIDOS -->
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <h3 class="fw-bold mb-4">
+                <i class="bi bi-box-seam me-2 text-warning"></i>
+                Estado de pedidos
+            </h3>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-dark">
+                    <tr>
+                        <th>Estado</th>
+                        <th>Total de pedidos</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="order : ${orderStatuses}">
+
+                        <td>
+                            <span th:switch="${order.estado}">
+                                <span th:case="'PENDING'"
+                                      class="badge bg-warning text-dark">
+                                    Pendiente
+                                </span>
+                                <span th:case="'PAID'"
+                                      class="badge bg-success">
+                                    Pagado
+                                </span>
+                                <span th:case="'SHIPPED'"
+                                      class="badge bg-primary">
+                                    Enviado
+                                </span>
+                                <span th:case="'DELIVERED'"
+                                      class="badge bg-dark">
+                                    Entregado
+                                </span>
+                                <span th:case="'CANCELLED'"
+                                      class="badge bg-danger">
+                                    Cancelado
+                                </span>
+                                <span th:case="*"
+                                      th:text="${order.estado}">
+                                </span>
+                            </span>
+                        </td>
+
+                        <td th:text="${order.totalPedidos}"></td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(orderStatuses)}">
+                        <td colspan="2" class="text-center text-muted">
+                            No hay pedidos registrados.
+                        </td>
+                    </tr>
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<div th:replace="~{fragments/scripts :: scripts}"></div>
+
+</body>
+</html>
